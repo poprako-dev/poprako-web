@@ -1,15 +1,8 @@
 import type { PageImageSource } from "@/shared/utility/page-geometry";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ZOOM_STEP, zoomAt, type Transform } from "./page-zoom";
 
-const MIN_SCALE = 0.5;
-const MAX_SCALE = 5;
-const ZOOM_STEP = 0.08;
-
-export type Transform = {
-  scale: number;
-  offsetX: number;
-  offsetY: number;
-};
+export type { Transform } from "./page-zoom";
 
 type Args = {
   imageSrc: PageImageSource | null;
@@ -75,24 +68,10 @@ function useViewportWheel(
       e.preventDefault();
       const direction = e.deltaY < 0 ? 1 : -1;
       const factor = 1 + ZOOM_STEP * direction;
+      const containerRect = container.getBoundingClientRect();
+      const anchor = { clientX: e.clientX, clientY: e.clientY };
 
-      setTransform((previous) => {
-        const scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, previous.scale * factor));
-        if (scale === previous.scale) return previous;
-
-        const actualFactor = scale / previous.scale;
-        const containerRect = container.getBoundingClientRect();
-        const centerX = containerRect.left + containerRect.width / 2;
-        const centerY = containerRect.top + containerRect.height / 2;
-        const mouseRelX = e.clientX - centerX - previous.offsetX;
-        const mouseRelY = e.clientY - centerY - previous.offsetY;
-
-        return {
-          scale,
-          offsetX: previous.offsetX - mouseRelX * (actualFactor - 1),
-          offsetY: previous.offsetY - mouseRelY * (actualFactor - 1),
-        };
-      });
+      setTransform((previous) => zoomAt(previous, factor, anchor, containerRect));
     },
     [containerRef, imgRef, setTransform],
   );

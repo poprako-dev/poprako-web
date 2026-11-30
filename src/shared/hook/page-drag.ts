@@ -58,6 +58,20 @@ export function clearDragListeners(ref: DragContext["windowHandlersRef"]): void 
   ref.current = null;
 }
 
+type CancelContext = Pick<
+  DragContext,
+  "dragRef" | "dragMarkerRef" | "windowHandlersRef" | "setDragMarker" | "setIsPanning"
+>;
+
+/** Drop an in-flight pan or marker drag without treating it as a click. */
+export function cancelPageDrag(context: CancelContext): void {
+  context.dragRef.current = null;
+  context.dragMarkerRef.current = null;
+  context.setDragMarker(null);
+  context.setIsPanning(false);
+  clearDragListeners(context.windowHandlersRef);
+}
+
 function moveDrag(context: DragContext, clientX: number, clientY: number): void {
   const drag = context.dragRef.current;
   if (!drag) return;
@@ -138,6 +152,8 @@ function bindDragListeners(context: DragContext): void {
     endDrag(context, e.clientX, e.clientY);
   };
   const handleTouchMove = (e: TouchEvent): void => {
+    // A second finger hands the gesture over to pinch zoom.
+    if (e.touches.length > 1) return;
     const touch = e.touches[0];
     if (touch) moveDrag(context, touch.clientX, touch.clientY);
   };

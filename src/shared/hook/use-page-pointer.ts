@@ -12,6 +12,8 @@ function useCanvasTouch({ imgRef, containerRef, startDrag }: PointerArgs): void 
   const handleCanvasTouchStart = useCallback(
     (e: TouchEvent) => {
       if ((e.target as HTMLElement).closest("[data-marker], [data-canvas-annotation]")) return;
+      // Extra fingers mean pinch zoom, not a pan.
+      if (e.touches.length !== 1) return;
       const touch = e.touches[0];
       if (!touch) return;
 
@@ -74,12 +76,12 @@ export function useCanvasPointer(args: PointerArgs): PageInteraction["handleCanv
   return handleCanvasMouseDown;
 }
 
-export function useMarkerPointer(
+function useMarkerMouseDown(
   enableReadOnly: boolean,
   onFocusMarker: PageEditing["onFocusMarker"],
   startDrag: PointerArgs["startDrag"],
-): Pick<PageInteraction, "handleMarkerMouseDown" | "handleMarkerTouchStart"> {
-  const handleMarkerMouseDown = useCallback(
+): PageInteraction["handleMarkerMouseDown"] {
+  return useCallback(
     (e: React.MouseEvent, markerId: string, xCoord: number, yCoord: number) => {
       if (e.button !== 0) return;
       e.preventDefault();
@@ -99,11 +101,19 @@ export function useMarkerPointer(
     },
     [enableReadOnly, onFocusMarker, startDrag],
   );
+}
 
-  const handleMarkerTouchStart = useCallback(
+function useMarkerTouchStart(
+  enableReadOnly: boolean,
+  onFocusMarker: PageEditing["onFocusMarker"],
+  startDrag: PointerArgs["startDrag"],
+): PageInteraction["handleMarkerTouchStart"] {
+  return useCallback(
     (e: React.TouchEvent, markerId: string, xCoord: number, yCoord: number) => {
       e.preventDefault();
       e.stopPropagation();
+      // A second finger hands the marker over to pinch zoom.
+      if (e.touches.length > 1) return;
       if (enableReadOnly) {
         onFocusMarker(markerId);
         return;
@@ -121,7 +131,15 @@ export function useMarkerPointer(
     },
     [enableReadOnly, onFocusMarker, startDrag],
   );
+}
 
+export function useMarkerPointer(
+  enableReadOnly: boolean,
+  onFocusMarker: PageEditing["onFocusMarker"],
+  startDrag: PointerArgs["startDrag"],
+): Pick<PageInteraction, "handleMarkerMouseDown" | "handleMarkerTouchStart"> {
+  const handleMarkerMouseDown = useMarkerMouseDown(enableReadOnly, onFocusMarker, startDrag);
+  const handleMarkerTouchStart = useMarkerTouchStart(enableReadOnly, onFocusMarker, startDrag);
   return { handleMarkerMouseDown, handleMarkerTouchStart };
 }
 

@@ -59,7 +59,7 @@ async function flush(): Promise<void> {
   });
 }
 
-describe("team online lease lifecycle", () => {
+function configureLeaseTimers(): void {
   beforeEach(() => {
     vi.useFakeTimers();
     Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
@@ -71,6 +71,10 @@ describe("team online lease lifecycle", () => {
     vi.restoreAllMocks();
     vi.useRealTimers();
   });
+}
+
+describe("team online lease lifecycle", () => {
+  configureLeaseTimers();
 
   test("renews the current team and removes timer and visibility work on unmount", async () => {
     const fetchImpl = vi
@@ -106,17 +110,7 @@ describe("team online lease lifecycle", () => {
 });
 
 describe("team online lease lifecycle", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
-  });
-
-  afterEach(() => {
-    cleanup();
-    useAppStore.getState().setAccessToken(null);
-    vi.restoreAllMocks();
-    vi.useRealTimers();
-  });
+  configureLeaseTimers();
 
   test("strict-mode remount aborts the discarded request without leaking its timer", async () => {
     const fetchImpl = vi
@@ -136,17 +130,7 @@ describe("team online lease lifecycle", () => {
 });
 
 describe("team online lease lifecycle", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
-  });
-
-  afterEach(() => {
-    cleanup();
-    useAppStore.getState().setAccessToken(null);
-    vi.restoreAllMocks();
-    vi.useRealTimers();
-  });
+  configureLeaseTimers();
 
   test("ignores a failed response belonging to an old login generation", async () => {
     const pending: { resolve?: (response: Response) => void } = {};
@@ -171,5 +155,20 @@ describe("team online lease lifecycle", () => {
       await vi.advanceTimersByTimeAsync(5 * 60 * 1000);
     });
     expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  test("a failed renewal for the current team logs without a toast", async () => {
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockImplementation(() =>
+        Promise.resolve(Response.json({ code: 1, message: "busy" }, { status: 500 })),
+      );
+    const showToast = vi.spyOn(useToastStore.getState(), "showToast");
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    mountLease(fetchImpl);
+    await flush();
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(showToast).not.toHaveBeenCalled();
+    expect(log).toHaveBeenCalledWith("[TeamOnline] 刷新在线状态失败", expect.anything());
   });
 });
