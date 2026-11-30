@@ -5,6 +5,9 @@ import { CaseSensitive, Command, ReplaceAll, SquareArrowRight } from "lucide-rea
 import { TranslatorPaginator } from "@/route/_authenticated/translator/business/page-statistic/TranslatorPaginator";
 import { ToolboxDropdown } from "@/shared/component/toolbox-dropdown/ToolboxDropdown";
 import { Canvas } from "@/route/_authenticated/translator/business/canvas/Canvas";
+import { PageZoomBar } from "@/shared/component/PageZoomBar";
+import { useCanvasZoom } from "@/shared/hook/use-canvas-zoom";
+import { usePageInteraction } from "@/shared/hook/use-page-interaction";
 import type { ToolboxOption } from "@/shared/component/toolbox-dropdown/toolbox-option";
 import { CanvasActionBar } from "./CanvasActionBar";
 import type { EditorSession } from "./use-editor-session";
@@ -105,6 +108,19 @@ export function EditorCanvas({ session, terminologyBar }: Props): JSX.Element {
     handleDeleteUnit,
   } = session;
   const options = toolboxOptions(session);
+  const isCanvasReadOnly = !canEditView || isLoadingPage || isCompletingStage;
+  const interaction = usePageInteraction({
+    imageSrc: imageUrl,
+    editing: {
+      isMarkerCreationEnabled: canEditView ? isUnitCreationEnabled : false,
+      enableReadOnly: isCanvasReadOnly,
+      onFocusMarker: handleFocusUnit,
+      onMoveMarker: handleMoveUnit,
+      onAddMarker: handleAddUnit,
+      onDeleteMarker: handleDeleteUnit,
+    },
+  });
+  const zoom = useCanvasZoom(interaction);
 
   return (
     <div className="@container relative w-full h-full bg-surface-stone-700">
@@ -114,16 +130,13 @@ export function EditorCanvas({ session, terminologyBar }: Props): JSX.Element {
         units={unitBuf}
         mode={view}
         isLoading={isLoadingPage}
-        isUnitCreationEnabled={canEditView ? isUnitCreationEnabled : false}
         focusedUnitId={focusedUnitId}
         onFocusUnit={handleFocusUnit}
-        onMoveUnit={handleMoveUnit}
-        onAddUnit={handleAddUnit}
-        onDeleteUnit={handleDeleteUnit}
         onToggleBubble={handleToggleBubble}
         onImageLoad={handlePageImageLoad}
-        enableReadOnly={!canEditView || isLoadingPage || isCompletingStage}
+        enableReadOnly={isCanvasReadOnly}
         proofreadPreviewVisibility={proofreadPreviewVisibility}
+        interaction={interaction}
       />
       {!isReadOnly && terminologyBar}
       <div className="absolute top-2 left-2 flex items-center gap-2">
@@ -147,7 +160,8 @@ export function EditorCanvas({ session, terminologyBar }: Props): JSX.Element {
         </button>
       </div>
       <CanvasActionBar session={session} />
-      <div className="absolute top-2 right-2">
+      <div className="absolute top-2 right-2 flex items-start gap-1.5">
+        <PageZoomBar controls={zoom} />
         <TranslatorPaginator
           drafts={session.drafts}
           key={`${project.id}-${String(isReadOnly)}`}

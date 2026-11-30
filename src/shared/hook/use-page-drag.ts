@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  cancelPageDrag,
   clearDragListeners,
   startPageDrag,
   type DragContext,
@@ -15,6 +16,7 @@ type PageDrag = {
   dragMarker: MarkerPreview | null;
   isPanning: boolean;
   startDrag: (request: DragRequest) => void;
+  cancelDrag: () => void;
 };
 
 export function usePageDrag(args: Args): PageDrag {
@@ -44,11 +46,21 @@ export function usePageDrag(args: Args): PageDrag {
     [imgRef, transform, setTransform, onFocusMarker, onMoveMarker, tryAddMarker],
   );
 
+  const cancelDrag = useCallback(() => {
+    cancelPageDrag({
+      dragRef,
+      dragMarkerRef,
+      windowHandlersRef,
+      setDragMarker,
+      setIsPanning,
+    });
+  }, []);
+
   useEffect(() => {
     return () => {
       clearDragListeners(windowHandlersRef);
     };
   }, []);
 
-  return { dragMarker, isPanning, startDrag };
+  return { dragMarker, isPanning, startDrag, cancelDrag };
 }

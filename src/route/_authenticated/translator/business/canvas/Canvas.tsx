@@ -6,23 +6,20 @@ import { CanvasOverlay } from "@/route/_authenticated/translator/business/canvas
 import { PageCanvas } from "@/shared/component/PageCanvas";
 import type { CanvasHandle } from "@/shared/component/PageCanvas";
 export type { CanvasHandle } from "@/shared/component/PageCanvas";
-import { usePageInteraction } from "@/shared/hook/use-page-interaction";
+import type { PageInteraction } from "@/shared/hook/use-page-interaction";
 import type { ProofreadPreviewVisibility } from "../contract/preview";
 type Props = {
   imageSrc: string | null;
   units: UnitInfo[];
   mode: TranslatorMode;
   isLoading: boolean;
-  isUnitCreationEnabled: boolean;
   focusedUnitId: string | undefined;
   onFocusUnit: (unitId: string) => void;
-  onMoveUnit: (unitId: string, xCoord: number, yCoord: number) => void;
-  onAddUnit: (xCoord: number, yCoord: number, isBubble: boolean, keepFocus: boolean) => void;
-  onDeleteUnit: (unitId: string) => void;
   onToggleBubble: (unitId: string) => void;
   onImageLoad: () => void;
   enableReadOnly: boolean;
   proofreadPreviewVisibility: ProofreadPreviewVisibility;
+  interaction: PageInteraction;
   ref: Ref<CanvasHandle>;
 };
 
@@ -31,29 +28,15 @@ export function Canvas({
   units,
   mode,
   isLoading,
-  isUnitCreationEnabled,
   focusedUnitId,
   onFocusUnit,
-  onMoveUnit,
-  onAddUnit,
-  onDeleteUnit,
   onToggleBubble,
   onImageLoad,
   enableReadOnly,
   proofreadPreviewVisibility,
+  interaction,
   ref,
 }: Props): ReactElement {
-  const interaction = usePageInteraction({
-    imageSrc,
-    editing: {
-      isMarkerCreationEnabled: isUnitCreationEnabled,
-      enableReadOnly,
-      onFocusMarker: onFocusUnit,
-      onMoveMarker: onMoveUnit,
-      onAddMarker: onAddUnit,
-      onDeleteMarker: onDeleteUnit,
-    },
-  });
   const { dragMarker, handleMarkerMouseDown, handleMarkerTouchStart } = interaction;
   const [hoveredUnitId, setHoveredUnitId] = useState<string | null>(null);
   return (

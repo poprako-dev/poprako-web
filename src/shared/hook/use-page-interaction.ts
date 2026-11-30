@@ -24,6 +24,7 @@ import {
   useMarkerCreation,
   usePageContextMenu,
 } from "./use-page-pointer";
+import { usePinchZoom } from "./use-pinch-zoom";
 
 type Args = { imageSrc: PageImageSource | null; editing?: PageEditing };
 
@@ -64,7 +65,7 @@ export function usePageInteraction({ imageSrc, editing }: Args): PageInteraction
   const { containerRef, imgRef, transform, setTransform, containerSize, handleWheel } =
     useCanvasViewport({ imageSrc });
   const tryAddMarker = useMarkerCreation(imgRef, isMarkerCreationEnabled, onAddMarker);
-  const { dragMarker, isPanning, startDrag } = usePageDrag({
+  const { dragMarker, isPanning, startDrag, cancelDrag } = usePageDrag({
     imgRef,
     transform,
     setTransform,
@@ -72,6 +73,7 @@ export function usePageInteraction({ imageSrc, editing }: Args): PageInteraction
     onMoveMarker,
     tryAddMarker,
   });
+  usePinchZoom({ containerRef, imgRef, setTransform, cancelDrag });
   const handleCanvasMouseDown = useCanvasPointer({ imgRef, containerRef, startDrag });
   const { handleMarkerMouseDown, handleMarkerTouchStart } = useMarkerPointer(
     enableReadOnly,

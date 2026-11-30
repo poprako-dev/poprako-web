@@ -108,6 +108,22 @@ test("editing and diff preserve the canvas transform, scroll container and annot
   expect(zoom?.style.transform).toBe("scale(1.08)");
 });
 
+test("the zoom bar sits next to the paginator and scales the canvas", async () => {
+  const view = await setup();
+  const zoom = view.getByRole("application").querySelector<HTMLElement>('[style*="scale"]');
+  const bar = view.getByRole("group", { name: "画布缩放" });
+  expect(bar.parentElement).toContainElement(view.getByRole("button", { name: "Open page list" }));
+  expect(view.getByText("100%")).toBeVisible();
+
+  fireEvent.click(view.getByRole("button", { name: "放大画布" }));
+  expect(zoom?.style.transform).toBe("scale(1.2)");
+  expect(view.getByText("120%")).toBeVisible();
+
+  fireEvent.click(view.getByRole("button", { name: "当前缩放 120%，点击重置" }));
+  expect(zoom?.style.transform).toBe("scale(1)");
+  expect(view.getByText("100%")).toBeVisible();
+});
+
 test("a ready target waits for a new IME composition and preserves its committed text", async () => {
   const view = await setup();
   const input = view.getByPlaceholderText("点击输入翻译...");
