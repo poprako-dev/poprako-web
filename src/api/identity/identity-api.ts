@@ -10,6 +10,7 @@ export type ListApiMembersOptions = {
   offset: number;
   limit: number;
   nickname?: string | undefined;
+  qid?: string | undefined;
   role?: number | undefined;
 };
 
@@ -82,6 +83,7 @@ export function listMembers(
       offset: options.offset,
       limit: options.limit,
       fuzzyNickname: options.nickname,
+      qid: options.qid,
       role: options.role,
     },
   });

@@ -88,7 +88,7 @@ export function MemberListFilterHeader({
         <div className="min-w-0 flex-1" role="group" tabIndex={-1} onKeyDown={handleKeyDown}>
           <IconInputRow
             icon={<Search />}
-            placeholder="昵称模糊搜索..."
+            placeholder="搜索昵称 / QQ"
             value={inputValue}
             onChange={(v) => {
               setInputValue(v);
