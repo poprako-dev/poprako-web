@@ -1,5 +1,5 @@
 import type { ApiClient } from "@/api/client";
-import { listMembers } from "@/route/business/identity/member-request";
+import { createMemberSearch } from "@/route/business/identity/member-request";
 import { getComic } from "@/route/_authenticated/business/comic/comic-request";
 import { getPinnedChapter } from "@/route/_authenticated/business/chapter/chapter-request";
 import type { ChapterInfo } from "@/route/_authenticated/business/chapter/chapter";
@@ -62,12 +62,11 @@ export function listComicMembers(
   comic: DetailComicInfo,
   args: AssignableMemberArgs,
 ): Promise<Result<MemberInfo[]>> {
-  return listMembers(client, {
+  const search = createMemberSearch(client, {
     teamId: comic.workset.teamId,
-    offset: args.offset,
-    limit: args.limit,
     includes: ["user"],
     nickname: args.keyword,
     role: roleMask([args.role]),
   });
+  return search(args.offset, args.limit);
 }
