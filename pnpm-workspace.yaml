@@ -4,3 +4,6 @@ allowBuilds:
 # Keep the Storybook accessibility panel on a reviewed axe-core version.
 overrides:
   axe-core: 4.13.0
+  # Patched transitive advisories: GHSA-ghv9-86vm-4v8m, GHSA-37g9-w4hg-h9qr.
+  cross-spawn: 7.1.2
+  ws: 8.23.1
