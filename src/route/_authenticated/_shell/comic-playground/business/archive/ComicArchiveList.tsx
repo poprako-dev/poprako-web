@@ -3,7 +3,7 @@ import { LoaderCircle } from "lucide-react";
 import type { ComicInfo } from "@/route/_authenticated/business/comic/comic";
 import type { PageLoader } from "@/shared/hook/paged-list";
 import { usePagedList } from "@/shared/hook/use-paged-list";
-import { useListPagination } from "@/shared/hook/use-list-pagination";
+import { useInfiniteScroll } from "@/shared/hook/use-infinite-scroll";
 import { useAppStore } from "@/route/business/session/session-store";
 import { Button } from "@/shared/component/Button";
 import { ComicArchiveItem } from "./ComicArchiveItem";
@@ -15,7 +15,14 @@ export function ComicArchiveList({ onLoadComics }: Props): ReactElement {
   const state = usePagedList({ loader: onLoadComics, pageSize: 20, resetKey: generation });
   const containerRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
-  useListPagination({ ...state, sentinelRef, containerRef });
+  useInfiniteScroll({
+    loadMore: state.loadMore,
+    isLoading: state.isLoading,
+    hasMore: state.hasMore,
+    error: state.error,
+    containerRef,
+    sentinelRef,
+  });
   return (
     <div
       ref={containerRef}

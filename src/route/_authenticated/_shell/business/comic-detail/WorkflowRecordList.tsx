@@ -1,7 +1,8 @@
-import { type JSX, Fragment, useEffect, useRef } from "react";
+import { type JSX, Fragment, useRef } from "react";
 import clsx from "clsx";
 import { CircleAlert, History } from "lucide-react";
 import { LoadingCircle } from "@/shared/component/LoadingCircle";
+import { useInfiniteScroll } from "@/shared/hook/use-infinite-scroll";
 import type { ChapterWorkflowRecord } from "@/route/_authenticated/business/chapter/chapter-workflow-record";
 import type { WorkflowRecordState } from "@/route/_authenticated/_shell/business/comic-detail/use-comic-detail-workflow-records";
 import {
@@ -96,27 +97,15 @@ export function WorkflowRecordList({
   const scrollRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const root = scrollRef.current;
-    const sentinel = sentinelRef.current;
-    if (!root || !sentinel || !state.hasMore || state.isLoadingMore || state.loadMoreError) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          onLoadMore();
-        }
-      },
-      { root, rootMargin: "0px 0px 120px", threshold: 0.01 },
-    );
-    observer.observe(sentinel);
-    return () => {
-      observer.disconnect();
-    };
-  }, [onLoadMore, state.hasMore, state.isLoadingMore, state.loadMoreError]);
-
+  useInfiniteScroll({
+    loadMore: onLoadMore,
+    isLoading: state.isLoadingMore,
+    hasMore: state.hasMore,
+    error: state.loadMoreError,
+    enabled: chapterId !== null,
+    containerRef: scrollRef,
+    sentinelRef,
+  });
   if (!chapterId) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2">

@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { LoaderCircle } from "lucide-react";
 import { ComicTranslationCard } from "@/route/_authenticated/_shell/business/comic-list/ComicTranslationCard";
 import type { ComicTranslationListState } from "./use-comic-translation-list";
-import { useListPagination } from "@/shared/hook/use-list-pagination";
+import { useInfiniteScroll } from "@/shared/hook/use-infinite-scroll";
 import { Button } from "@/shared/component/Button";
 
 type Props = {
@@ -17,8 +17,11 @@ export function ComicTranslationListView({ state, onComicClick, enabled }: Props
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const { items: comics, isLoading, hasMore, error, retry } = state;
-  useListPagination({
-    ...state,
+  useInfiniteScroll({
+    loadMore: state.loadMore,
+    isLoading,
+    hasMore,
+    error,
     enabled,
     sentinelRef: loadMoreRef,
     containerRef: scrollContainerRef,

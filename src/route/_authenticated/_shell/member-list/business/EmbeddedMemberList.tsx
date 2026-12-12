@@ -6,7 +6,7 @@ import { MemberCard } from "./member/MemberCard";
 import { Button } from "@/shared/component/Button";
 import type { PageLoader } from "@/shared/hook/paged-list";
 import { usePagedList } from "@/shared/hook/use-paged-list";
-import { useListPagination } from "@/shared/hook/use-list-pagination";
+import { useInfiniteScroll } from "@/shared/hook/use-infinite-scroll";
 import { useAppStore } from "@/route/business/session/session-store";
 
 type Props = {
@@ -20,8 +20,11 @@ export function EmbeddedMemberList({ onLoadMembers, onMemberClick }: Props): JSX
   const generation = useAppStore((state) => state.generation);
   const state = usePagedList({ loader: onLoadMembers, pageSize: 20, resetKey: generation });
   const { items: members, isLoading, hasMore, error, retry } = state;
-  useListPagination({
-    ...state,
+  useInfiniteScroll({
+    loadMore: state.loadMore,
+    isLoading,
+    hasMore,
+    error,
     sentinelRef: loadMoreRef,
     containerRef: scrollContainerRef,
   });

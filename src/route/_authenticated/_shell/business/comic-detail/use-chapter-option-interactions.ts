@@ -7,6 +7,7 @@ import {
   type SetStateAction,
 } from "react";
 import type { ChapterInfo } from "@/route/_authenticated/business/chapter/chapter";
+import { useInfiniteScroll } from "@/shared/hook/use-infinite-scroll";
 
 type PointerArgs = {
   onLongPress?: ((chapter: ChapterInfo) => void) | undefined;
@@ -109,6 +110,7 @@ type DropdownEffectArgs = {
   isLoading: boolean | undefined;
   setIsOpen: Dispatch<SetStateAction<boolean>>;
   dropdownRef: React.RefObject<HTMLDivElement | null>;
+  containerRef: React.RefObject<HTMLDivElement | null>;
   observerRef: React.RefObject<HTMLDivElement | null>;
   onLoadMore: () => void;
 };
@@ -119,6 +121,7 @@ export function useChapterDropdownEffects({
   isLoading,
   setIsOpen,
   dropdownRef,
+  containerRef,
   observerRef,
   onLoadMore,
 }: DropdownEffectArgs): void {
@@ -134,16 +137,13 @@ export function useChapterDropdownEffects({
     };
   }, [dropdownRef, isOpen, setIsOpen]);
 
-  useEffect(() => {
-    if (!isOpen || !hasMore || isLoading || !observerRef.current) return;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries[0]?.isIntersecting) {
-        onLoadMore();
-      }
-    });
-    observer.observe(observerRef.current);
-    return () => {
-      observer.disconnect();
-    };
-  }, [hasMore, isLoading, isOpen, observerRef, onLoadMore]);
+  useInfiniteScroll({
+    loadMore: onLoadMore,
+    isLoading: Boolean(isLoading),
+    hasMore,
+    enabled: isOpen,
+    containerRef,
+    sentinelRef: observerRef,
+    prefetchPx: 160,
+  });
 }
