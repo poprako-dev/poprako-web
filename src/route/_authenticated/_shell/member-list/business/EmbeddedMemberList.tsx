@@ -30,7 +30,10 @@ export function EmbeddedMemberList({ onLoadMembers, onMemberClick }: Props): JSX
   });
 
   return (
-    <div ref={scrollContainerRef} className="w-full h-full min-h-0 overflow-y-auto py-4 px-4">
+    <div
+      ref={scrollContainerRef}
+      className="w-full h-full min-h-0 overflow-y-auto overscroll-contain py-4 px-4"
+    >
       <div
         className={clsx(
           "grid gap-4 xl:grid-cols-3",

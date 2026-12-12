@@ -148,7 +148,7 @@ export function WorkflowRecordList({
       aria-label="活动记录列表"
       tabIndex={0}
       className={clsx(
-        "h-full overflow-y-auto px-5 py-3 sm:px-7",
+        "h-full overflow-y-auto overscroll-contain px-5 py-3 sm:px-7",
         "scrollbar-thin scrollbar-thumb-scrollbar-stone-300",
       )}
     >

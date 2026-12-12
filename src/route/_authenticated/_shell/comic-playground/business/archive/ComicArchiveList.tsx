@@ -29,7 +29,7 @@ export function ComicArchiveList({ onLoadComics }: Props): ReactElement {
       role="region"
       aria-label="归档漫画列表"
       tabIndex={0}
-      className="h-full min-h-0 w-full overflow-x-hidden overflow-y-auto"
+      className="h-full min-h-0 w-full overflow-x-hidden overflow-y-auto overscroll-contain"
     >
       <ul aria-label="归档漫画" className="flex w-full flex-col gap-1.5 px-2 py-1">
         {state.items.map((comic) => (

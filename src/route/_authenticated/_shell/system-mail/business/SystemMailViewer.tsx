@@ -95,7 +95,7 @@ export function SystemMailViewer(): JSX.Element {
           <p className="text-sm text-text-muted-cool">暂无系统消息</p>
         </div>
       ) : (
-        <div ref={containerRef} className="flex-1 overflow-y-auto px-4 pb-2">
+        <div ref={containerRef} className="flex-1 overflow-y-auto overscroll-contain px-4 pb-2">
           <div className="relative pl-7">
             {recentItems.length > 0 && (
               <>

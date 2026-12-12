@@ -30,7 +30,7 @@ export function ComicProgressList({ onLoadComics, onComicClick }: Props): JSX.El
   return (
     <div
       ref={scrollContainerRef}
-      className="w-full h-full min-h-0 overflow-y-auto overflow-x-hidden"
+      className="w-full h-full min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain"
     >
       <div className={clsx("flex w-full flex-col gap-1.5 px-2 py-1")}>
         {comics.map((comic) => (

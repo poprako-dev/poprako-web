@@ -31,7 +31,7 @@ export function ComicTranslationListView({ state, onComicClick, enabled }: Props
     <div className={clsx("w-full h-full min-h-0 flex flex-col overflow-hidden")}>
       <div
         ref={scrollContainerRef}
-        className={clsx("flex-1 min-h-0 overflow-y-auto overflow-x-hidden")}
+        className={clsx("flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain")}
       >
         <div
           className={clsx(
