@@ -67,7 +67,9 @@ try {
     throw new Error("cover default");
   }
   await input("2.png 压缩上限").fill("96");
+  await page.getByRole("button", { name: "输出设置" }).click();
   await input("默认正文大小").fill("128");
+  await page.getByRole("button", { name: "关闭", exact: true }).click();
   if ((await input("2.png 压缩上限").inputValue()) !== "96") {
     throw new Error("custom limit");
   }

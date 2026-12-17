@@ -59,7 +59,10 @@ function addImages(count = 100): void {
 }
 
 function changeLimit(name: string, value: string): void {
+  const defaults = name.startsWith("默认");
+  if (defaults) fireEvent.click(screen.getByRole("button", { name: "输出设置" }));
   fireEvent.change(screen.getByRole("spinbutton", { name }), { target: { value } });
+  if (defaults) fireEvent.click(screen.getByRole("button", { name: "关闭" }));
 }
 
 function renderedRows(): string[] {
@@ -77,6 +80,19 @@ async function startCompression(): Promise<void> {
 
 beforeEach(() => {
   prepare.mockReset();
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      private readonly callback: (entries: { contentRect: { height: number } }[]) => void;
+      constructor(callback: (entries: { contentRect: { height: number } }[]) => void) {
+        this.callback = callback;
+      }
+      observe(): void {
+        this.callback([{ contentRect: { height: 3200 } }]);
+      }
+      disconnect = vi.fn();
+    },
+  );
 });
 
 test("100 image rows and input validation stay idle during independent progress updates", async () => {
@@ -188,7 +204,7 @@ test("cancel keeps inputs locked until settlement and retry uses the same select
   expect(screen.getByRole("button", { name: "移除 1.png" })).toBeDisabled();
   fireEvent.click(screen.getByRole("button", { name: "取消处理" }));
   expect(prepare.mock.calls[0]?.[3].aborted).toBe(true);
-  expect(screen.getByRole("spinbutton", { name: "默认正文大小" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "输出设置" })).toBeDisabled();
   await act(async () => {
     pending.reject(new DOMException("cancelled", "AbortError"));
     await pending.promise.catch(() => undefined);
@@ -233,4 +249,17 @@ test("unmount aborts compression and disposes a result returned after cancellati
     await pending.promise;
   });
   expect(archive.dispose).toHaveBeenCalledTimes(1);
+});
+
+test("分页保留全局封面顺序，清空后恢复上传区", () => {
+  render(<BoundedCompressionTool />);
+  expect(screen.queryByText("输出文件")).not.toBeInTheDocument();
+  addImages(101);
+  expect(screen.getByText("文件清单 · 101")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "下一页" }));
+  expect(screen.queryByText("封面")).not.toBeInTheDocument();
+  expect(screen.getByRole("spinbutton", { name: "101.png 压缩上限" })).toHaveValue(1024);
+  fireEvent.click(screen.getByRole("button", { name: "清空" }));
+  expect(screen.getByText("选择或拖入多张图片")).toBeVisible();
+  expect(screen.queryByText("输出文件")).not.toBeInTheDocument();
 });

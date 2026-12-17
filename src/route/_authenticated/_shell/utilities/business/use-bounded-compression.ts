@@ -8,7 +8,7 @@ import {
   disposeBoundedResult,
   isBoundedInputValid,
 } from "@/route/_authenticated/_shell/utilities/business/bounded-compression-actions";
-import type { BoundedItemActions } from "./bounded-compression-actions";
+import type { BoundedListActions } from "./bounded-compression-actions";
 
 type BoundedCompressionState = {
   items: BoundedImage[];
@@ -69,7 +69,7 @@ function useBoundedCompressionState(): BoundedCompressionState {
   };
 }
 
-type BoundedCompressionApi = BoundedItemActions & {
+type BoundedCompressionApi = BoundedListActions & {
   items: BoundedImage[];
   body: string;
   cover: string;
@@ -91,7 +91,7 @@ function useBoundedItemActions({
   setResult,
   setStatus,
   setCompleted,
-}: BoundedCompressionState): BoundedItemActions {
+}: BoundedCompressionState): BoundedListActions {
   return useMemo(
     () =>
       createBoundedItemActions({
