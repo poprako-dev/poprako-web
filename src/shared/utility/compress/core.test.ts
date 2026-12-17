@@ -175,6 +175,13 @@ describe("streaming TAR/Zstandard to ZIP", () => {
 });
 
 describe("streaming TAR/Zstandard to ZIP", () => {
+  it("rejects Zstandard-compressed PSD data without a TAR container", async () => {
+    const source = zstdStream(new Blob(["8BPS".repeat(256)]).stream(), false);
+    await expect(
+      collect({ ...defaults, operation: "decompress", files: [], source }),
+    ).rejects.toThrow();
+  });
+
   it("rejects truncated TAR content inside an otherwise valid Zstandard stream", async () => {
     const tar = await packTar([
       {

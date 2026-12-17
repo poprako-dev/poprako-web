@@ -8,7 +8,7 @@
 - [领域术语](../CONTEXT.md)
 - [贡献指南及依赖边界](../CONTRIBUTING.md)
 - [Agent 规则](../AGENTS.md)
-- [后端 OpenAPI 契约快照](swagger.json)
+- [后端 OpenAPI 契约快照](swagger.json) 已同步 `poprako-server` 的嵌稿 `tar.zst` 契约，源文件 SHA-256 为 `76b4571ea75464b9713bcc748e2f27fd14bdb6f6618a175b19486e9f5b444cc6`。
 - [Comic 管理核心接口解析与覆盖情况](admin-comic-api-coverage.md)
 - [压缩工具边界与验证](../src/shared/utility/compress/readme.md)
 
