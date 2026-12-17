@@ -136,6 +136,7 @@ export function ChapterOption({
   const [showCreator, setShowCreator] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const observerRef = useRef<HTMLDivElement>(null);
   const pointerHandlers = useChapterPointerHandlers({ onLongPress, onSelect, setIsOpen });
   useChapterDropdownEffects({
@@ -144,6 +145,7 @@ export function ChapterOption({
     isLoading,
     setIsOpen,
     dropdownRef,
+    containerRef: menuRef,
     observerRef,
     onLoadMore,
   });
@@ -205,6 +207,7 @@ export function ChapterOption({
           )}
         >
           <div
+            ref={menuRef}
             className={clsx(
               "flex flex-col p-1.5 gap-0.5 max-h-60 overflow-y-auto",
               "scrollbar-thin scrollbar-thumb-scrollbar-slate-200 overscroll-contain",

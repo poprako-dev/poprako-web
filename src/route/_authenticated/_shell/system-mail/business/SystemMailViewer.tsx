@@ -51,7 +51,7 @@ export function SystemMailViewer(): JSX.Element {
   const [cutoff] = useState(() => Date.now() - THREE_DAYS_MS);
   const showToast = useToastStore((s) => s.showToast);
   useMailRefresh("mailbox", PAGE_SIZE);
-  const { sentinelRef, fetchMore } = useMailPagination(
+  const { containerRef, sentinelRef, fetchMore } = useMailPagination(
     loadState === "ready" && mails.length > 0 && !isRefreshing,
     PAGE_SIZE,
   );
@@ -95,7 +95,7 @@ export function SystemMailViewer(): JSX.Element {
           <p className="text-sm text-text-muted-cool">暂无系统消息</p>
         </div>
       ) : (
-        <div className="flex-1 overflow-y-auto px-4 pb-2">
+        <div ref={containerRef} className="flex-1 overflow-y-auto overscroll-contain px-4 pb-2">
           <div className="relative pl-7">
             {recentItems.length > 0 && (
               <>

@@ -6,7 +6,7 @@ import type { PageLoader } from "@/shared/hook/paged-list";
 import { Button } from "@/shared/component/Button";
 import { ComicProgressItem } from "@/route/_authenticated/_shell/comic-playground/business/progress/ComicProgressItem";
 import { useComicProgressList } from "@/route/_authenticated/_shell/comic-playground/business/progress/use-comic-progress-list";
-import { useListPagination } from "@/shared/hook/use-list-pagination";
+import { useInfiniteScroll } from "@/shared/hook/use-infinite-scroll";
 
 type Props = {
   onLoadComics: PageLoader<ComicInfo>;
@@ -18,8 +18,11 @@ export function ComicProgressList({ onLoadComics, onComicClick }: Props): JSX.El
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const state = useComicProgressList(onLoadComics);
   const { items: comics, isLoading, hasMore, error, retry } = state;
-  useListPagination({
-    ...state,
+  useInfiniteScroll({
+    loadMore: state.loadMore,
+    isLoading,
+    hasMore,
+    error,
     sentinelRef: loadMoreRef,
     containerRef: scrollContainerRef,
   });
@@ -27,7 +30,7 @@ export function ComicProgressList({ onLoadComics, onComicClick }: Props): JSX.El
   return (
     <div
       ref={scrollContainerRef}
-      className="w-full h-full min-h-0 overflow-y-auto overflow-x-hidden"
+      className="w-full h-full min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain"
     >
       <div className={clsx("flex w-full flex-col gap-1.5 px-2 py-1")}>
         {comics.map((comic) => (
