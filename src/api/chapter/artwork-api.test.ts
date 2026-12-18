@@ -20,7 +20,7 @@ test("deduplication retains version and confirms with the original protocol", as
   expect(parseRequestBody(request.mock.calls[0]?.[1]?.body)).toEqual({
     artwork_hash: "hash",
     new_byte_len: 123,
-    ext: "zst",
+    ext: "tar.zst",
   });
   await markArtworkUploaded(client, "chapter", 7);
   expect(request.mock.calls[1]?.[0]).toBe("/api/v1/chapters/chapter/artwork/mark-uploaded");
@@ -33,8 +33,8 @@ test("exports the current artifact identity without downloading its bytes", asyn
       data: {
         artwork_version: 8,
         artwork_hash: "hash",
-        ext: "zst",
-        download_url: "https://storage.example/artwork?signature=opaque",
+        ext: "tar.zst",
+        download_url: "https://storage.example/8.tar.zst?signature=opaque",
       },
     }),
   );
@@ -49,8 +49,8 @@ test("exports the current artifact identity without downloading its bytes", asyn
     data: {
       artworkVersion: 8,
       artworkHash: "hash",
-      ext: "zst",
-      downloadUrl: "https://storage.example/artwork?signature=opaque",
+      ext: "tar.zst",
+      downloadUrl: "https://storage.example/8.tar.zst?signature=opaque",
     },
   });
   expect(request).toHaveBeenCalledOnce();
@@ -84,5 +84,31 @@ test("signed headers remain opaque", async () => {
         headers: { "content-length": "123", x_amz_meta: "a" },
       },
     },
+  });
+});
+
+test.each([
+  ["zst", "1.tar.zst"],
+  ["tar.zst", "1.zst?name=1.tar.zst"],
+])("rejects inconsistent artwork extension %s or object name %s", async (ext, name) => {
+  const client = createApiClient({
+    baseUrl: "/api/v1",
+    getAccessToken: () => "token",
+    fetchImpl: () =>
+      Promise.resolve(
+        Response.json({
+          code: 0,
+          data: {
+            artwork_version: 1,
+            artwork_hash: "hash",
+            ext,
+            download_url: `https://storage.example/${name}`,
+          },
+        }),
+      ),
+  });
+  expect(await exportArtwork(client, "chapter")).toMatchObject({
+    success: false,
+    failureKind: "protocol",
   });
 });

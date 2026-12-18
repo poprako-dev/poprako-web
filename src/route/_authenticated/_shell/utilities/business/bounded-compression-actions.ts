@@ -50,7 +50,9 @@ export function invalidateBoundedResult(context: ResultContext): void {
   context.setCompleted(0);
 }
 
-export function createBoundedItemActions(context: ItemContext): BoundedItemActions {
+export type BoundedListActions = BoundedItemActions & { clearFiles: () => void };
+
+export function createBoundedItemActions(context: ItemContext): BoundedListActions {
   const changeLimit = (id: string, value: string | null): void => {
     if (context.controllerRef.current) return;
     invalidateBoundedResult(context);
@@ -63,10 +65,13 @@ export function createBoundedItemActions(context: ItemContext): BoundedItemActio
     invalidateBoundedResult(context);
     context.setItems((items) => items.filter((item) => item.id !== id));
   };
-  return { changeLimit, removeItem };
+  const clearFiles = (): void => {
+    updateBoundedItems(context, []);
+  };
+  return { changeLimit, removeItem, clearFiles };
 }
 
-export function updateBoundedItems(context: Context, next: BoundedImage[]): void {
+export function updateBoundedItems(context: ItemContext, next: BoundedImage[]): void {
   if (context.controllerRef.current) {
     return;
   }

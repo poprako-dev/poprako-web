@@ -1,9 +1,11 @@
+import { FileListFrame } from "./FileListFrame";
 import { type JSX, memo } from "react";
 import { BoundedImageItem } from "./BoundedImageItem";
 import { imageLimit, type BoundedImage } from "./bounded-images";
 import type { BoundedItemActions } from "./bounded-compression-actions";
 
 type Props = BoundedItemActions & {
+  onClear: () => void;
   items: BoundedImage[];
   body: string;
   cover: string;
@@ -11,6 +13,7 @@ type Props = BoundedItemActions & {
 };
 
 function BoundedImageListView({
+  onClear,
   items,
   body,
   cover,
@@ -19,19 +22,23 @@ function BoundedImageListView({
   removeItem,
 }: Props): JSX.Element {
   return (
-    <ol className="divide-y divide-border/60">
-      {items.map((item, index) => (
-        <BoundedImageItem
-          key={item.id}
-          item={item}
-          isCover={index === 0}
-          value={imageLimit(item, index, body, cover)}
-          busy={busy}
-          changeLimit={changeLimit}
-          removeItem={removeItem}
-        />
-      ))}
-    </ol>
+    <FileListFrame files={items.map((item) => item.file)} isBusy={busy} onClear={onClear}>
+      {(start, end) => (
+        <ol className="divide-y divide-border">
+          {items.slice(start, end).map((item, index) => (
+            <BoundedImageItem
+              key={item.id}
+              item={item}
+              isCover={start + index === 0}
+              value={imageLimit(item, start + index, body, cover)}
+              busy={busy}
+              changeLimit={changeLimit}
+              removeItem={removeItem}
+            />
+          ))}
+        </ol>
+      )}
+    </FileListFrame>
   );
 }
 

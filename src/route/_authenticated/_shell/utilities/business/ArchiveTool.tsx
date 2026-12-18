@@ -1,6 +1,5 @@
-import { type JSX, useRef, useState } from "react";
-import clsx from "clsx";
-import { FilePlus2 } from "lucide-react";
+import type { JSX } from "react";
+import { FileDropZone } from "./FileDropZone";
 import type { ArchiveMode } from "@/route/_authenticated/_shell/utilities/business/archive";
 import { useArchiveTool } from "@/route/_authenticated/_shell/utilities/business/use-archive-tool";
 import { ArchiveFileList } from "@/route/_authenticated/_shell/utilities/business/ArchiveFileList";
@@ -9,8 +8,6 @@ type Props = { mode: ArchiveMode };
 
 export function ArchiveTool({ mode }: Props): JSX.Element {
   const tool = useArchiveTool(mode);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [isDragging, setIsDragging] = useState(false);
   const hasFiles = tool.files.length > 0;
   const isCompress = mode === "compress";
   const isBusy = tool.phase === "busy";
@@ -24,57 +21,19 @@ export function ArchiveTool({ mode }: Props): JSX.Element {
       <h3 id={`${mode}-title`} className="mb-3 shrink-0 text-lg font-semibold">
         {isCompress ? "打包并压缩嵌稿" : "解压并解包嵌稿"}
       </h3>
-      <input
-        ref={inputRef}
-        type="file"
-        className="hidden"
-        aria-label="选择嵌稿文件"
+
+      <FileDropZone
+        inputLabel="选择嵌稿文件"
         multiple={isCompress}
         accept={isCompress ? undefined : ".tar.zst"}
-        disabled={isBusy}
-        onChange={(event) => {
-          tool.addFiles([...(event.target.files ?? [])]);
-          event.target.value = "";
-        }}
+        isBusy={isBusy}
+        hasFiles={hasFiles}
+        selectLabel="选择或拖入文件"
+        addLabel={isCompress ? "添加文件" : "重新选择文件"}
+        format={isCompress ? "多个文件 → TAR.ZST" : "TAR.ZST → ZIP"}
+        limits={isCompress ? "最多 1,000 个文件 · 合计 8 GiB" : "解包后最多 1,000 项 · 合计 8 GiB"}
+        onAdd={tool.addFiles}
       />
-      <button
-        type="button"
-        disabled={isBusy}
-        onClick={() => {
-          inputRef.current?.click();
-        }}
-        onDragOver={(event) => {
-          event.preventDefault();
-          setIsDragging(true);
-        }}
-        onDragLeave={() => {
-          setIsDragging(false);
-        }}
-        onDrop={(event) => {
-          event.preventDefault();
-          setIsDragging(false);
-          tool.addFiles([...event.dataTransfer.files]);
-        }}
-        className={clsx(
-          "flex w-full items-center justify-center gap-3 rounded-lg border border-dashed",
-          "px-4 transition-colors disabled:opacity-50",
-          hasFiles ? "h-10 shrink-0" : "min-h-0 flex-1 flex-col",
-          isDragging
-            ? "border-(--brand-leaf-border) bg-surface-green-50"
-            : "border-input bg-muted/30 hover:border-(--brand-leaf-border) hover:bg-muted/50",
-        )}
-      >
-        <FilePlus2 size={hasFiles ? 18 : 32} strokeWidth={1.4} className="text-text-green" />
-        <span className="text-sm font-medium">
-          {hasFiles ? (isCompress ? "添加文件" : "重新选择文件") : "选择或拖入文件"}
-        </span>
-        <span className={clsx("text-xs text-muted-foreground", hasFiles && "hidden sm:inline")}>
-          {isCompress ? "多个文件 → TAR.ZST" : "TAR.ZST → ZIP"}
-        </span>
-      </button>
-      <p className="mt-2 shrink-0 text-xs text-muted-foreground">
-        {isCompress ? "最多 1,000 个文件 · 合计 8 GiB" : "解包后最多 1,000 项 · 合计 8 GiB"}
-      </p>
       {hasFiles && (
         <>
           <ArchiveFileList files={tool.files} isBusy={isBusy} onChange={tool.updateFiles} />

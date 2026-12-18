@@ -65,6 +65,7 @@ test("rejects duplicate normalized paths and multiple extraction inputs", () => 
   expect(validateFiles([new File([], "a.zip")], "extract")).toContain(".tar.zst");
   expect(validateFiles([new File([], "a.tar.xz")], "extract")).toContain(".tar.zst");
   expect(validateFiles([new File([], "a.tar.zst")], "extract")).toBeNull();
+  expect(validateFiles([new File([], "artwork.zst")], "extract")).toContain(".tar.zst");
 });
 
 test("exposes output only after stream completion and disposes its URL and disk file", async () => {

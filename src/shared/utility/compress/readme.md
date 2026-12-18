@@ -37,7 +37,7 @@ await zip.pipeTo(zipWritable);
 ## 边界
 
 - 接受单个 Zstandard 帧中的普通 TAR 文件和目录；拒绝截断、损坏、尾随垃圾和拼接帧。
-  不再支持 XZ。实用工具输出 `.tar.zst`，解包结果为 `.zip`，上传 API 提交 `ext: "zst"`。
+  不再支持 XZ。实用工具输出 `.tar.zst`，解包结果为 `.zip`，上传 API 提交 `ext: "tar.zst"`。
 - 默认最多 1000 项、8 GiB 文件内容，可通过 `maxFiles` / `maxBytes` 调整；解包预算包含
   `extraFiles`。这不是浏览器 RSS 上限。
 - 保留相对路径、中文名称和文件字节；拒绝绝对路径、`..`、反斜线、控制字符、链接以及

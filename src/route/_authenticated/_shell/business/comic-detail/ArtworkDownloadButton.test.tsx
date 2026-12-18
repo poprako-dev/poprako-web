@@ -22,8 +22,8 @@ function createDelayedRequest(): {
         data: {
           artwork_version: 2,
           artwork_hash: "hash",
-          ext: "zst",
-          download_url: "https://storage.example/new",
+          ext: "tar.zst",
+          download_url: "https://storage.example/2.tar.zst",
         },
       }),
     );
@@ -72,8 +72,8 @@ test("hands the signed URL to the browser without buffering the artifact", async
       data: {
         artwork_version: 1,
         artwork_hash: "hash",
-        ext: "zst",
-        download_url: "https://storage.example/file?signature=opaque",
+        ext: "tar.zst",
+        download_url: "https://storage.example/1.tar.zst?signature=opaque",
       },
     }),
   );
@@ -81,7 +81,7 @@ test("hands the signed URL to the browser without buffering the artifact", async
   const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
     this: HTMLAnchorElement,
   ) {
-    expect(this.href).toBe("https://storage.example/file?signature=opaque");
+    expect(this.href).toBe("https://storage.example/1.tar.zst?signature=opaque");
     expect(this.download).toBe("chapter-chapter-artwork.tar.zst");
   });
   const exported = vi.fn();
@@ -115,8 +115,8 @@ test("changing chapter cancels the old export and ignores a late response", asyn
       data: {
         artwork_version: 1,
         artwork_hash: "hash",
-        ext: "zst",
-        download_url: "https://storage.example/old",
+        ext: "tar.zst",
+        download_url: "https://storage.example/1.tar.zst",
       },
     }),
   );
