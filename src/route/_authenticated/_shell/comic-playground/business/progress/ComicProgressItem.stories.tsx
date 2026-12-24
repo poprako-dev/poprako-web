@@ -132,6 +132,7 @@ function createStoryComponent(
       <ComicProgressItem
         comicInfo={storyComic}
         mode="translator"
+        loadDates={() => Promise.resolve({ raw_provide: "2026/5/1", translate: "2026/5/2" })}
         onClick={() => {
           return;
         }}

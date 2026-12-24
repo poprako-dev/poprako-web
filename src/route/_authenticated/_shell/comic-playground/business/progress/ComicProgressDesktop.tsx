@@ -10,10 +10,12 @@ import {
   workflowStatus,
 } from "@/route/_authenticated/_shell/comic-playground/business/progress/workflow-steps";
 import type { WorkflowStep } from "@/route/_authenticated/_shell/comic-playground/business/progress/workflow-steps";
+import type { WorkflowDates } from "./use-workflow-dates";
 
 type Props = {
   chapter: ChapterInfo | null;
   assignments: AssignmentInfo[];
+  dates: WorkflowDates;
   hoveredStep: string | null;
   setHoveredStep: (step: string | null) => void;
 };
@@ -21,6 +23,7 @@ type Props = {
 export function ComicProgressDesktop({
   chapter,
   assignments,
+  dates,
   hoveredStep,
   setHoveredStep,
 }: Props): JSX.Element {
@@ -32,6 +35,7 @@ export function ComicProgressDesktop({
           step={step}
           chapter={chapter}
           assignments={assignments}
+          dates={dates}
           hovered={hoveredStep === step.label}
           setHoveredStep={setHoveredStep}
         />
@@ -46,6 +50,7 @@ function DesktopWorkflowStep({
   step,
   chapter,
   assignments,
+  dates,
   hovered,
   setHoveredStep,
 }: StepProps): JSX.Element {
@@ -81,7 +86,9 @@ function DesktopWorkflowStep({
           config.dot,
         )}
       />
-      {hovered && chapter && <WorkflowStepDropdown status={status} names={names} />}
+      {hovered && chapter && (
+        <WorkflowStepDropdown status={status} names={names} date={dates[step.stage]} />
+      )}
     </div>
   );
 }

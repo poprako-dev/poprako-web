@@ -2,6 +2,7 @@ import type { JSX } from "react";
 import clsx from "clsx";
 import type { ComicInfo } from "@/route/_authenticated/business/comic/comic";
 import type { ChapterInfo } from "@/route/_authenticated/business/chapter/chapter";
+import { formatDate } from "./use-workflow-dates";
 
 type Props = {
   comicInfo: ComicInfo;
@@ -116,9 +117,4 @@ function ComicProgressTitle({
       )}
     </div>
   );
-}
-
-function formatDate(ts: number): string {
-  const date = new Date(ts);
-  return `${String(date.getFullYear())}/${String(date.getMonth() + 1)}/${String(date.getDate())}`;
 }

@@ -5,6 +5,7 @@ import type { WorkflowStatus } from "@/route/_authenticated/business/chapter/wor
 type Props = {
   status: WorkflowStatus;
   names: string[];
+  date: string | undefined;
 };
 
 const STATUS_LABELS: Record<WorkflowStatus, string> = {
@@ -14,7 +15,7 @@ const STATUS_LABELS: Record<WorkflowStatus, string> = {
   unset: "未设置",
 };
 
-export function WorkflowStepDropdown({ status, names }: Props): JSX.Element {
+export function WorkflowStepDropdown({ status, names, date }: Props): JSX.Element {
   return (
     <div
       className={clsx(
@@ -27,6 +28,10 @@ export function WorkflowStepDropdown({ status, names }: Props): JSX.Element {
         <div>
           <div className="font-bold text-ink-stone-500 text-center">状态</div>
           <div className="text-text-muted-warm italic text-center">{STATUS_LABELS[status]}</div>
+        </div>
+        <div>
+          <div className="font-bold text-ink-stone-500 text-center">时间</div>
+          <div className="text-text-muted-warm italic text-center">{date ?? "—"}</div>
         </div>
         <div>
           <div className="font-bold text-ink-stone-500 text-center">成员</div>
