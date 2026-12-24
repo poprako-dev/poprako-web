@@ -105,7 +105,7 @@ export function ComicDetailModal(props: Props): ReactElement {
         cancelImport={exportState.cancelImport}
         memberSelectorRole={assignments.memberSelectorRole}
         selectedChapterId={chapters.selectedChapterId}
-        onLoadAssignableMembers={resource.onLoadAssignableMembers}
+        createAssignableMemberSearch={resource.createAssignableMemberSearch}
         setIsMemberSelectorLoading={assignments.setIsMemberSelectorLoading}
         isMemberSelectorLoading={assignments.isMemberSelectorLoading}
         isAddingAssignment={assignments.isAddingAssignment}

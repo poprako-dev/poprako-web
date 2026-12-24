@@ -1,3 +1,4 @@
+import type { PageLoader } from "@/shared/hook/paged-list";
 import type { ApiClient } from "@/api/client";
 import { createMemberSearch } from "@/route/business/identity/member-request";
 import { getComic } from "@/route/_authenticated/business/comic/comic-request";
@@ -23,9 +24,9 @@ export type ComicDetailData = {
 export type AssignableMemberArgs = {
   role: WorkerRole;
   keyword?: string | undefined;
-  offset: number;
-  limit: number;
 };
+
+export type CreateAssignableMemberSearch = (args: AssignableMemberArgs) => PageLoader<MemberInfo>;
 
 export async function loadComicDetail(
   client: ApiClient,
@@ -57,16 +58,15 @@ export function findComicMember(comic: DetailComicInfo, members: MemberInfo[]): 
   return members.find((member) => member.teamId === comic.workset.teamId) ?? null;
 }
 
-export function listComicMembers(
+export function createComicMemberSearch(
   client: ApiClient,
   comic: DetailComicInfo,
   args: AssignableMemberArgs,
-): Promise<Result<MemberInfo[]>> {
-  const search = createMemberSearch(client, {
+): PageLoader<MemberInfo> {
+  return createMemberSearch(client, {
     teamId: comic.workset.teamId,
     includes: ["user"],
     nickname: args.keyword,
     role: roleMask([args.role]),
   });
-  return search(args.offset, args.limit);
 }

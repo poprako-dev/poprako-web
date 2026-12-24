@@ -1,7 +1,7 @@
+import type { CreateAssignableMemberSearch } from "./detail-request";
 import type { ReactElement } from "react";
 import type { ChapterInfo } from "@/route/_authenticated/business/chapter/chapter";
 import type { ComicInfo } from "@/route/_authenticated/business/comic/comic";
-import type { MemberInfo } from "@/route/business/identity/member";
 import type { WorkerRole } from "@/route/business/identity/role";
 import type {
   ImportChapterMode,
@@ -39,15 +39,7 @@ type Props = {
   cancelImport: () => void;
   memberSelectorRole: WorkerRole | null;
   selectedChapterId: string | null;
-  onLoadAssignableMembers: (
-    chapterId: string,
-    args: {
-      role: WorkerRole;
-      keyword?: string | undefined;
-      offset: number;
-      limit: number;
-    },
-  ) => Promise<Result<MemberInfo[]>>;
+  createAssignableMemberSearch: CreateAssignableMemberSearch;
   setIsMemberSelectorLoading: (loading: boolean) => void;
   isMemberSelectorLoading: boolean;
   isAddingAssignment: boolean;
@@ -87,7 +79,7 @@ export function ComicDetailModalDialogs({
   cancelImport,
   memberSelectorRole,
   selectedChapterId,
-  onLoadAssignableMembers,
+  createAssignableMemberSearch,
   setIsMemberSelectorLoading,
   isMemberSelectorLoading,
   isAddingAssignment,
@@ -136,7 +128,7 @@ export function ComicDetailModalDialogs({
           title={`添加「${ROLE_TITLE_LABEL[memberSelectorRole]}」成员`}
           chapterId={selectedChapterId}
           role={memberSelectorRole}
-          onLoadMembers={onLoadAssignableMembers}
+          createSearch={createAssignableMemberSearch}
           setIsLoading={setIsMemberSelectorLoading}
           isSubmitting={isMemberSelectorLoading || isAddingAssignment}
           onSelectUser={(userId) => {

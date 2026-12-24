@@ -7,7 +7,7 @@ import { toMemberInfo } from "@/route/business/identity/api-adapter";
 import { toCamelCase } from "@/shared/utility/case-convert";
 import {
   findComicMember,
-  listComicMembers,
+  createComicMemberSearch,
   loadComicDetail,
 } from "@/route/_authenticated/_shell/business/comic-detail/detail-request";
 import {
@@ -118,12 +118,11 @@ function registerMemberCandidateTests(): void {
         data: [detailMember("team-b", "proofreader-b", 4)],
       }),
     );
-    const candidates = await listComicMembers(createTestApi(), result.data.comicInfo, {
+    const search = createComicMemberSearch(createTestApi(), result.data.comicInfo, {
       role: "proofreader",
       keyword: "proofreader",
-      offset: 20,
-      limit: 20,
     });
+    const candidates = await search(20, 20);
     expect(fetchMock.mock.calls.at(-1)?.[0]).toBe(
       "/api/v1/members?team_id=team-b&incl=user&offset=20&limit=20" +
         "&fuzzy_nickname=proofreader&role=4",
@@ -140,17 +139,19 @@ function registerMemberFailureTests(): void {
     const fetchMock = installFetch();
     const result = await loadComicDetail(createTestApi(), "comic-b");
     if (!result.success) throw new Error(result.error);
-    const args = { role: "translator" as const, offset: 0, limit: 20 };
+    const search = createComicMemberSearch(createTestApi(), result.data.comicInfo, {
+      role: "translator",
+    });
     fetchMock.mockResolvedValueOnce(
       Response.json({ code: 4, message: "无权查看成员" }, { status: 403 }),
     );
-    expect(await listComicMembers(createTestApi(), result.data.comicInfo, args)).toMatchObject({
+    expect(await search(0, 20)).toMatchObject({
       success: false,
       error: "无权查看成员",
       httpStatus: 403,
     });
     fetchMock.mockResolvedValueOnce(Response.json({ code: 0, data: [] }));
-    expect(await listComicMembers(createTestApi(), result.data.comicInfo, args)).toEqual({
+    expect(await search(0, 20)).toEqual({
       success: true,
       data: [],
     });

@@ -1,3 +1,4 @@
+import type { CreateAssignableMemberSearch } from "./detail-request";
 import type { ComicDetailMode } from "@/route/_authenticated/business/navigation/workbench-navigation";
 import type { ChangeEvent } from "react";
 import type { ChapterInfo } from "@/route/_authenticated/business/chapter/chapter";
@@ -59,15 +60,7 @@ export type DetailContract = {
     userId: string,
     role: WorkerRole,
   ) => Promise<Result<void>>;
-  onLoadAssignableMembers: (
-    chapterId: string,
-    args: {
-      role: WorkerRole;
-      keyword?: string | undefined;
-      offset: number;
-      limit: number;
-    },
-  ) => Promise<Result<MemberInfo[]>>;
+  createAssignableMemberSearch: CreateAssignableMemberSearch;
   onAddAssignment: (chapterId: string, userId: string, role: WorkerRole) => Promise<Result<void>>;
   onCreateChapter: (args: {
     comicId: string;
