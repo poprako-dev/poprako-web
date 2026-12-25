@@ -1,3 +1,4 @@
+import { ComicListStoryProvider } from "../ComicListStoryProvider";
 import { type JSX, type ComponentProps, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
@@ -92,6 +93,7 @@ function makePagedLoader(allComics: ComicInfo[], delay = 800) {
 // ── Meta ──────────────────────────────────────────
 
 const meta: Meta<typeof ComicList> = {
+  decorators: [ComicListStoryProvider],
   title: "Features/ComcList/ComicList",
   component: ComicList,
   parameters: {

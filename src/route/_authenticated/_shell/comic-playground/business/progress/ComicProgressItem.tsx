@@ -8,10 +8,12 @@ import type { ViewMode } from "@/route/_authenticated/_shell/business/comic-list
 import { ComicProgressDesktop } from "@/route/_authenticated/_shell/comic-playground/business/progress/ComicProgressDesktop";
 import { ComicProgressIdentity } from "@/route/_authenticated/_shell/comic-playground/business/progress/ComicProgressIdentity";
 import { ComicProgressMobile } from "@/route/_authenticated/_shell/comic-playground/business/progress/ComicProgressMobile";
+import { useWorkflowDates, type LoadWorkflowDates } from "./use-workflow-dates";
 
 type Props = {
   comicInfo: ComicInfo;
   mode: ViewMode;
+  loadDates: LoadWorkflowDates;
   onClick: () => void;
 };
 
@@ -25,13 +27,19 @@ function getActivityStatusColor(lastActiveAt: number | undefined): string {
   return "bg-surface-stone-300";
 }
 
-export function ComicProgressItem({ comicInfo, mode: _mode, onClick }: Props): JSX.Element {
+export function ComicProgressItem({
+  comicInfo,
+  mode: _mode,
+  loadDates,
+  onClick,
+}: Props): JSX.Element {
   const chapter: ChapterInfo | null = comicInfo.pinnedChapter ?? null;
   const [assignments] = useState<AssignmentInfo[]>(comicInfo.pinnedChapterAssignments ?? []);
   const [hoveredStep, setHoveredStep] = useState<string | null>(null);
   const [showCover, setShowCover] = useState(false);
   const [showTitleDropdown, setShowTitleDropdown] = useState(false);
   const [showMobileProgress, setShowMobileProgress] = useState(false);
+  const dates = useWorkflowDates(chapter, Boolean(hoveredStep) || showMobileProgress, loadDates);
   const statusDotClass = getActivityStatusColor(comicInfo.lastActiveAt);
   const isExpanded = showCover || Boolean(hoveredStep) || showTitleDropdown || showMobileProgress;
 
@@ -71,12 +79,14 @@ export function ComicProgressItem({ comicInfo, mode: _mode, onClick }: Props): J
       <ComicProgressDesktop
         chapter={chapter}
         assignments={assignments}
+        dates={dates}
         hoveredStep={hoveredStep}
         setHoveredStep={setHoveredStep}
       />
       <ComicProgressMobile
         chapter={chapter}
         assignments={assignments}
+        dates={dates}
         isOpen={showMobileProgress}
         onToggle={() => {
           setShowMobileProgress((previous) => !previous);

@@ -107,7 +107,7 @@ function Probe({
           title="职位成员"
           role={role}
           chapterId="target-chapter"
-          onLoadMembers={host.loadAssignableMembers}
+          createSearch={host.createAssignableMemberSearch}
           setIsLoading={setIsLoading}
           onSelectUser={() => {
             setRole(null);
@@ -198,10 +198,14 @@ function createMockedFetch(originalFetch: typeof fetch, delayComic: boolean): ty
       }
       const teamId = url.searchParams.get("team_id") ?? "missing";
       const role = Number(url.searchParams.get("role"));
+      if (url.searchParams.get("qid") === "123456789" && teamId === "team-b" && role === 4) {
+        return Response.json({ code: 0, data: [detailMember(teamId, "QQ命中成员", role)] });
+      }
       const name = `${teamId}-${role === 2 ? "translator" : "proofreader"}`;
       return Response.json({
         code: 0,
-        data: keyword === "empty" ? [] : [detailMember(teamId, name, role)],
+        data:
+          keyword === "empty" || keyword === "123456789" ? [] : [detailMember(teamId, name, role)],
       });
     }
     if (comicId === "comic-b" && delayComic) {
@@ -299,6 +303,9 @@ export const WorkspaceCardAndReturn: Story = {
     await waitFor(async () => {
       await expect(screen.getByText("team-b-proofreader")).toBeVisible();
     });
+    await userEvent.type(screen.getByRole("textbox"), "123456789");
+    await expect(await screen.findByText("QQ命中成员")).toBeVisible();
+    await userEvent.clear(screen.getByRole("textbox"));
     await userEvent.type(screen.getByRole("textbox"), "fail");
     await expect(await screen.findByRole("alert")).toHaveTextContent("成员查询失败");
     await expect(screen.queryByText("没有可添加的成员")).not.toBeInTheDocument();

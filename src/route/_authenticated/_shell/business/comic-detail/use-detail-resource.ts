@@ -9,7 +9,7 @@ import {
 import { updateChapter } from "@/route/_authenticated/business/chapter/chapter-request";
 import { createDetailActions } from "./use-detail-actions";
 import { useDetailInvalidation } from "./use-detail-invalidation";
-import { findComicMember, listComicMembers } from "./detail-request";
+import { findComicMember, createComicMemberSearch } from "./detail-request";
 import type { DetailComicInfo, AssignableMemberArgs } from "./detail-request";
 import type { Result } from "@/shared/utility/result";
 import type { DetailContract } from "./comic-detail-type";
@@ -29,7 +29,7 @@ export function useDetailResource({
     Required<DetailContract>,
     | "currentUserId"
     | "activeMember"
-    | "onLoadAssignableMembers"
+    | "createAssignableMemberSearch"
     | "onUpdateComic"
     | "onUpdateChapter"
     | "onDeleteComic"
@@ -45,7 +45,7 @@ export function useDetailResource({
       }),
     [client, invalidate],
   );
-  const onLoadAssignableMembers = useAssignableMemberLoader(client, comic);
+  const createAssignableMemberSearch = useAssignableMemberLoader(client, comic);
   const onUpdateComic = useComicUpdater(client, comic.id, invalidate, onChanged);
   const onUpdateChapter = useChapterUpdater(client, invalidate, onChanged);
   const { onDeleteComic, onArchiveComic } = useComicRemovers(
@@ -58,7 +58,7 @@ export function useDetailResource({
     ...operations,
     currentUserId: session.userInfo.id,
     activeMember: findComicMember(comic, session.memberInfos),
-    onLoadAssignableMembers,
+    createAssignableMemberSearch,
     onUpdateComic,
     onUpdateChapter,
     onDeleteComic,
@@ -69,9 +69,9 @@ export function useDetailResource({
 function useAssignableMemberLoader(
   client: ReturnType<typeof useApiClient>,
   comic: DetailComicInfo,
-): NonNullable<DetailContract["onLoadAssignableMembers"]> {
+): NonNullable<DetailContract["createAssignableMemberSearch"]> {
   return useCallback(
-    (_chapterId: string, args: AssignableMemberArgs) => listComicMembers(client, comic, args),
+    (args: AssignableMemberArgs) => createComicMemberSearch(client, comic, args),
     [client, comic],
   );
 }

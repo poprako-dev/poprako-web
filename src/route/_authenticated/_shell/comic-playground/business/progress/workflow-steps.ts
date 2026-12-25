@@ -10,12 +10,42 @@ import {
 import type { WorkflowStatus } from "@/route/_authenticated/business/chapter/workflow";
 
 export const WORKFLOW_STEPS = [
-  { label: "图", field: "rawProvider" as const, getStatus: uploadWorkflowStatus },
-  { label: "翻", field: "translator" as const, getStatus: translateWorkflowStatus },
-  { label: "校", field: "proofreader" as const, getStatus: proofreadWorkflowStatus },
-  { label: "嵌", field: "typesetter" as const, getStatus: typesetWorkflowStatus },
-  { label: "监", field: "reviewer" as const, getStatus: reviewWorkflowStatus },
-  { label: "传", field: "publisher" as const, getStatus: publishWorkflowStatus },
+  {
+    label: "图",
+    field: "rawProvider" as const,
+    stage: "raw_provide" as const,
+    getStatus: uploadWorkflowStatus,
+  },
+  {
+    label: "翻",
+    field: "translator" as const,
+    stage: "translate" as const,
+    getStatus: translateWorkflowStatus,
+  },
+  {
+    label: "校",
+    field: "proofreader" as const,
+    stage: "proofread" as const,
+    getStatus: proofreadWorkflowStatus,
+  },
+  {
+    label: "嵌",
+    field: "typesetter" as const,
+    stage: "typeset_redraw" as const,
+    getStatus: typesetWorkflowStatus,
+  },
+  {
+    label: "监",
+    field: "reviewer" as const,
+    stage: "review" as const,
+    getStatus: reviewWorkflowStatus,
+  },
+  {
+    label: "传",
+    field: "publisher" as const,
+    stage: "publish" as const,
+    getStatus: publishWorkflowStatus,
+  },
 ];
 
 export type WorkflowStep = (typeof WORKFLOW_STEPS)[number];

@@ -1,3 +1,4 @@
+import { ComicListStoryProvider } from "../ComicListStoryProvider";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { ComicList } from "../comic-list/ComicList";
@@ -5,6 +6,7 @@ import { ArchiveBrowserStory } from "./ArchiveBrowserStory";
 import { archivedComics } from "./archive-browser-fixture";
 
 const meta = {
+  decorators: [ComicListStoryProvider],
   title: "Features/ComicPlayground/ArchiveBrowser",
   component: ComicList,
   parameters: { layout: "fullscreen" },

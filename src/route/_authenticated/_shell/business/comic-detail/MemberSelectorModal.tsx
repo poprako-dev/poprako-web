@@ -1,11 +1,15 @@
-import { type JSX, useCallback, useEffect, useState } from "react";
+import { type JSX, useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import { Search, Loader2, Plus } from "lucide-react";
 import { AppDialog } from "@/shared/component/AppDialog";
 import { useToastStore } from "@/shared/component/notification-toast/toast-store";
 import { showLocalApiFailure, showLocalCaughtError } from "@/route/business/request-error";
 import type { MemberInfo } from "@/route/business/identity/member";
-import type { Result } from "@/shared/utility/result";
+import { Button } from "@/shared/component/Button";
+import { usePagedList, type PagedListState } from "@/shared/hook/use-paged-list";
+import { useInfiniteScroll } from "@/shared/hook/use-infinite-scroll";
+import { useMemberSearchInput } from "../use-member-search-input";
+import type { CreateAssignableMemberSearch } from "./detail-request";
 import { type WorkerRole, unmaskWorkerRoles } from "@/route/business/identity/role";
 
 const ROLE_LABEL: Record<string, string> = {
@@ -22,15 +26,7 @@ type Props = {
   title: string;
   chapterId: string;
   role: WorkerRole;
-  onLoadMembers: (
-    chapterId: string,
-    args: {
-      role: WorkerRole;
-      keyword?: string | undefined;
-      offset: number;
-      limit: number;
-    },
-  ) => Promise<Result<MemberInfo[]>>;
+  createSearch: CreateAssignableMemberSearch;
   setIsLoading: (isLoading: boolean) => void;
   isSubmitting?: boolean;
   onSelectUser: (userId: string) => void;
@@ -43,63 +39,27 @@ type MemberOptionProps = {
   onSelectUser: (userId: string) => void;
 };
 
-type MemberSearchProps = {
-  chapterId: string;
-  role: WorkerRole;
-  keyword: string;
-  queryKey: string;
-  onLoadMembers: Props["onLoadMembers"];
-  setIsLoading: Props["setIsLoading"];
-  setLoaded: (queryKey: string, result: Result<MemberInfo[]>) => void;
-  showToast: ReturnType<typeof useToastStore.getState>["showToast"];
-};
-
-function useMemberSearch({
-  chapterId,
-  role,
-  keyword,
-  queryKey,
-  onLoadMembers,
-  setIsLoading,
-  setLoaded,
-  showToast,
-}: MemberSearchProps): void {
-  useEffect(() => {
-    let isCancelled = false;
-    setIsLoading(true);
-    const loadMembers = async (): Promise<void> => {
+function useMemberSearch(
+  createSearch: CreateAssignableMemberSearch,
+  role: WorkerRole,
+  keyword: string,
+  chapterId: string,
+): PagedListState<MemberInfo> {
+  const showToast = useToastStore((state) => state.showToast);
+  const loader = useMemo(() => {
+    const search = createSearch({ role, keyword: keyword || undefined });
+    return async (offset: number, limit: number, signal?: AbortSignal) => {
       try {
-        const nextResult = await onLoadMembers(chapterId, {
-          role,
-          keyword: keyword.trim() || undefined,
-          offset: 0,
-          limit: 20,
-        });
-        if (isCancelled) return;
-        setLoaded(queryKey, nextResult);
-        if (!nextResult.success) {
-          console.error("[MemberSelectorModal] 加载成员失败:", nextResult.error);
-          showLocalApiFailure(nextResult, showToast);
-        }
+        const result = await search(offset, limit, signal);
+        if (!signal?.aborted && !result.success) showLocalApiFailure(result, showToast);
+        return result;
       } catch (error) {
-        if (isCancelled) return;
-        console.error("[MemberSelectorModal] 加载成员异常:", error);
-        setLoaded(queryKey, { success: false, error: "加载成员失败，请重试" });
-        showLocalCaughtError(error, showToast, "加载成员失败");
-      } finally {
-        if (!isCancelled) setIsLoading(false);
+        if (!signal?.aborted) showLocalCaughtError(error, showToast, "加载成员失败");
+        return { success: false as const, error: "加载成员失败，请重试" };
       }
     };
-    const timer = setTimeout(() => {
-      void loadMembers();
-    }, 250);
-
-    return () => {
-      isCancelled = true;
-      clearTimeout(timer);
-      setIsLoading(false);
-    };
-  }, [chapterId, keyword, onLoadMembers, queryKey, role, setIsLoading, setLoaded, showToast]);
+  }, [createSearch, keyword, role, showToast]);
+  return usePagedList({ loader, pageSize: 20, resetKey: chapterId });
 }
 
 function MemberOption({ member, isSubmitting, onSelectUser }: MemberOptionProps): JSX.Element {
@@ -173,37 +133,41 @@ export function MemberSelectorModal({
   title,
   chapterId,
   role,
-  onLoadMembers,
+  createSearch,
   setIsLoading,
   isSubmitting = false,
   onSelectUser,
   onClose,
 }: Props): JSX.Element {
   const [keyword, setKeyword] = useState("");
-  const showToast = useToastStore((state) => state.showToast);
-  const queryKey = JSON.stringify([chapterId, role, keyword.trim()]);
-  const [loaded, setLoaded] = useState<{
-    queryKey: string;
-    result: Result<MemberInfo[]>;
-  } | null>(null);
-  const result = loaded?.queryKey === queryKey ? loaded.result : null;
-  const members = result?.success ? result.data : [];
-  const loadError = result && !result.success ? result.error : null;
-  const isFetching = !result;
-  const handleLoaded = useCallback((loadedQueryKey: string, nextResult: Result<MemberInfo[]>) => {
-    setLoaded({ queryKey: loadedQueryKey, result: nextResult });
-  }, []);
-
-  useMemberSearch({
-    chapterId,
-    role,
+  const [query, setQuery] = useState("");
+  const { pending, onCompositionStart, onCompositionEnd, onKeyDown } = useMemberSearchInput(
     keyword,
-    queryKey,
-    onLoadMembers,
-    setIsLoading,
-    setLoaded: handleLoaded,
-    showToast,
+    query,
+    setQuery,
+  );
+  const state = useMemberSearch(createSearch, role, query, chapterId);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  useInfiniteScroll({
+    containerRef,
+    sentinelRef,
+    enabled: !pending,
+    loadMore: state.loadMore,
+    isLoading: state.isLoading,
+    hasMore: state.hasMore,
+    error: state.error,
   });
+  const members = pending ? [] : state.items;
+  const loadError = pending ? null : state.error;
+  const isFetching = pending || state.isLoading;
+  const initialLoading = isFetching && members.length === 0;
+  useEffect(() => {
+    setIsLoading(initialLoading);
+    return () => {
+      setIsLoading(false);
+    };
+  }, [initialLoading, setIsLoading]);
 
   return (
     <AppDialog title={title} size="large" onClose={onClose} bodyClassName="p-0">
@@ -217,6 +181,9 @@ export function MemberSelectorModal({
           <Search size={14} className="text-icon-muted-cool" />
           <input
             value={keyword}
+            onKeyDown={onKeyDown}
+            onCompositionStart={onCompositionStart}
+            onCompositionEnd={onCompositionEnd}
             onChange={(event) => {
               setKeyword(event.target.value);
             }}
@@ -229,7 +196,10 @@ export function MemberSelectorModal({
         </div>
       </div>
 
-      <div className="max-h-[55dvh] overflow-y-auto px-3 py-3">
+      <div
+        ref={containerRef}
+        className="max-h-[55dvh] overflow-y-auto overscroll-contain px-3 py-3"
+      >
         <div className="flex flex-col gap-2">
           {members.map((member) => (
             <MemberOption
@@ -240,6 +210,7 @@ export function MemberSelectorModal({
             />
           ))}
 
+          <div ref={sentinelRef} aria-hidden="true" />
           {isFetching && (
             <div className="flex h-24 items-center justify-center text-sm text-text-muted-cool">
               <Loader2 size={16} className="animate-spin" />
@@ -247,9 +218,12 @@ export function MemberSelectorModal({
           )}
 
           {loadError && (
-            <p role="alert" className="py-6 text-center text-sm text-muted-foreground">
-              {loadError}
-            </p>
+            <div className="flex items-center justify-center gap-2 py-6">
+              <p role="alert" className="text-sm text-muted-foreground">
+                {loadError}
+              </p>
+              <Button onClick={() => void state.retry()}>重试</Button>
+            </div>
           )}
 
           {!isFetching && !loadError && members.length === 0 && (

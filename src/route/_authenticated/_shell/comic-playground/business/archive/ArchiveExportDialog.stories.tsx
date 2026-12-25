@@ -1,3 +1,4 @@
+import { ComicListStoryProvider } from "../ComicListStoryProvider";
 import { useState, type ComponentProps, type ReactElement } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, mocked, userEvent, waitFor, within } from "storybook/test";
@@ -13,6 +14,7 @@ import {
 } from "./archive-story-fixture";
 
 const meta = {
+  decorators: [ComicListStoryProvider],
   title: "Features/ComicPlayground/ArchiveExport",
   component: ArchiveExportDialog,
   parameters: { layout: "fullscreen" },

@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { CirclePlus, Search } from "lucide-react";
 import { IconInputRow } from "@/shared/component/IconInputRow";
 import type { RoleFilter } from "@/route/_authenticated/_shell/member-list/business/member-list-type";
-import { isKeyboardComposing } from "@/shared/utility/keyboard";
+import { useMemberSearchInput } from "@/route/_authenticated/_shell/business/use-member-search-input";
 
 type Props = {
   activeFuzzyName: string;
@@ -71,10 +71,7 @@ export function MemberListFilterHeader({
     setInputValue(activeFuzzyName);
   }, [activeFuzzyName]);
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>): void => {
-    if (e.key !== "Enter" || isKeyboardComposing(e.nativeEvent)) return;
-    onChangeFuzzyName(inputValue.trim());
-  };
+  const search = useMemberSearchInput(inputValue, activeFuzzyName, onChangeFuzzyName);
 
   const toggleRole = (key: RoleFilter): void => {
     onChangeRole(activeRole === key ? null : key);
@@ -85,14 +82,19 @@ export function MemberListFilterHeader({
       {/* 第一行：搜索框 + 创建按钮 */}
       <div className="flex h-10 w-full items-center gap-2">
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
-        <div className="min-w-0 flex-1" role="group" tabIndex={-1} onKeyDown={handleKeyDown}>
+        <div
+          className="min-w-0 flex-1"
+          role="group"
+          tabIndex={-1}
+          onKeyDown={search.onKeyDown}
+          onCompositionStart={search.onCompositionStart}
+          onCompositionEnd={search.onCompositionEnd}
+        >
           <IconInputRow
             icon={<Search />}
             placeholder="搜索昵称 / QQ"
             value={inputValue}
-            onChange={(v) => {
-              setInputValue(v);
-            }}
+            onChange={setInputValue}
           />
         </div>
         <button

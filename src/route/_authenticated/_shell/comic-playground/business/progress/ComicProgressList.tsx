@@ -1,4 +1,4 @@
-import { type JSX, useRef } from "react";
+import { type JSX, useCallback, useRef } from "react";
 import clsx from "clsx";
 import { LoaderCircle } from "lucide-react";
 import type { ComicInfo } from "@/route/_authenticated/business/comic/comic";
@@ -7,6 +7,9 @@ import { Button } from "@/shared/component/Button";
 import { ComicProgressItem } from "@/route/_authenticated/_shell/comic-playground/business/progress/ComicProgressItem";
 import { useComicProgressList } from "@/route/_authenticated/_shell/comic-playground/business/progress/use-comic-progress-list";
 import { useInfiniteScroll } from "@/shared/hook/use-infinite-scroll";
+import { useApiClient } from "@/route/business/api-context";
+import { listChapterWorkflowRecords } from "@/route/_authenticated/business/chapter/chapter-request";
+import { loadWorkflowDates, type LoadWorkflowDates } from "./use-workflow-dates";
 
 type Props = {
   onLoadComics: PageLoader<ComicInfo>;
@@ -14,6 +17,14 @@ type Props = {
 };
 
 export function ComicProgressList({ onLoadComics, onComicClick }: Props): JSX.Element {
+  const client = useApiClient();
+  const loadDates = useCallback<LoadWorkflowDates>(
+    (chapter) =>
+      loadWorkflowDates(chapter, (offset, limit) =>
+        listChapterWorkflowRecords(client, { chapterId: chapter.id, offset, limit }),
+      ),
+    [client],
+  );
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const state = useComicProgressList(onLoadComics);
@@ -38,6 +49,7 @@ export function ComicProgressList({ onLoadComics, onComicClick }: Props): JSX.El
             key={comic.id}
             comicInfo={comic}
             mode="reviewer"
+            loadDates={loadDates}
             onClick={() => {
               onComicClick(comic);
             }}

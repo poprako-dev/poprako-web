@@ -6,13 +6,12 @@ import { useComicDetailData } from "./use-comic-detail-data";
 import { preloadComicDetail } from "./comic-detail-module";
 import type { ToastType } from "@/shared/component/notification-toast/notification-toast-type";
 import type { MemberInfo } from "@/route/business/identity/member";
-import type { Result } from "@/shared/utility/result";
 import type { DetailContract } from "@/route/_authenticated/_shell/business/comic-detail/comic-detail-type";
 import {
   type AssignableMemberArgs,
   type ComicDetailData,
   findComicMember,
-  listComicMembers,
+  createComicMemberSearch,
 } from "@/route/_authenticated/_shell/business/comic-detail/detail-request";
 
 export type ComicDetailSearch = {
@@ -48,10 +47,7 @@ type ComicDetailHostState = {
   selectedComic: ComicDetailData["comicInfo"] | null;
   selectedComicPinnedChapter: ComicDetailData["pinnedChapter"];
   detailActiveMember: MemberInfo | null;
-  loadAssignableMembers: (
-    chapterId: string,
-    args: AssignableMemberArgs,
-  ) => Promise<Result<MemberInfo[]>>;
+  createAssignableMemberSearch: DetailContract["createAssignableMemberSearch"];
   isDetailOpen: boolean;
   detailError: string | null;
   urlChapterId: string | null;
@@ -90,14 +86,14 @@ export function useComicDetailHost({
     setComicDetailSearchParams,
     userInfo.id,
   );
-  const loadAssignableMembers = useAssignableMemberLoader(client, selectedComic);
+  const createAssignableMemberSearch = useAssignableMemberLoader(client, selectedComic);
   const navigateToWorkbench = useWorkbenchNavigator(onNavigateToWorkbench, returnTo, urlComicId);
 
   return {
     selectedComic,
     selectedComicPinnedChapter: detail?.pinnedChapter ?? null,
     detailActiveMember,
-    loadAssignableMembers,
+    createAssignableMemberSearch,
     isDetailOpen: Boolean(urlComicId),
     detailError: error,
     urlChapterId,
@@ -176,11 +172,11 @@ function useComicDetailSearchActions(
 function useAssignableMemberLoader(
   client: ReturnType<typeof useApiClient>,
   comic: ComicDetailData["comicInfo"] | null,
-): NonNullable<DetailContract["onLoadAssignableMembers"]> {
+): NonNullable<DetailContract["createAssignableMemberSearch"]> {
   return useCallback(
-    (_chapterId: string, args: AssignableMemberArgs): Promise<Result<MemberInfo[]>> => {
-      if (!comic) return Promise.resolve({ success: false, error: "漫画详情尚未加载完成" });
-      return listComicMembers(client, comic, args);
+    (args: AssignableMemberArgs) => {
+      if (!comic) return () => Promise.resolve({ success: false, error: "漫画详情尚未加载完成" });
+      return createComicMemberSearch(client, comic, args);
     },
     [client, comic],
   );
