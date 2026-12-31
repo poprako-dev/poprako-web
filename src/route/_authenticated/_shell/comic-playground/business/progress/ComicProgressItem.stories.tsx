@@ -132,7 +132,9 @@ function createStoryComponent(
       <ComicProgressItem
         comicInfo={storyComic}
         mode="translator"
-        loadDates={() => Promise.resolve({ raw_provide: "2026/5/1", translate: "2026/5/2" })}
+        loadDates={() =>
+          Promise.resolve({ raw_provide: { finish: "2026/5/1" }, translate: { start: "2026/5/2" } })
+        }
         onClick={() => {
           return;
         }}
@@ -368,5 +370,14 @@ export const HoverTooltipSingle: Story = {
       data: makePinnedChapter({ stages: 6 }),
     },
     [makeTranslatorAssignment("user-sole", "唯一翻译者")],
+  ),
+};
+
+export const ConcurrentStages: Story = {
+  name: "翻译、校对、嵌字同时进行",
+  render: createStoryComponent(
+    baseComic,
+    { success: true, data: makePinnedChapter({ stages: 86 }) },
+    makeAssignments([makeTypesetterAssignment("typesetter", "嵌字成员")]),
   ),
 };

@@ -3,11 +3,9 @@ import { warmComicDetail } from "@/route/_authenticated/_shell/business/comic-de
 import clsx from "clsx";
 import type { ComicInfo } from "@/route/_authenticated/business/comic/comic";
 import type { ChapterInfo } from "@/route/_authenticated/business/chapter/chapter";
-import type { AssignmentInfo } from "@/route/_authenticated/business/assignment/assignment";
 import type { ViewMode } from "@/route/_authenticated/_shell/business/comic-list/comic-card-type";
 import { ComicProgressDesktop } from "@/route/_authenticated/_shell/comic-playground/business/progress/ComicProgressDesktop";
 import { ComicProgressIdentity } from "@/route/_authenticated/_shell/comic-playground/business/progress/ComicProgressIdentity";
-import { ComicProgressMobile } from "@/route/_authenticated/_shell/comic-playground/business/progress/ComicProgressMobile";
 import { useWorkflowDates, type LoadWorkflowDates } from "./use-workflow-dates";
 
 type Props = {
@@ -34,14 +32,13 @@ export function ComicProgressItem({
   onClick,
 }: Props): JSX.Element {
   const chapter: ChapterInfo | null = comicInfo.pinnedChapter ?? null;
-  const [assignments] = useState<AssignmentInfo[]>(comicInfo.pinnedChapterAssignments ?? []);
+  const assignments = comicInfo.pinnedChapterAssignments ?? [];
   const [hoveredStep, setHoveredStep] = useState<string | null>(null);
   const [showCover, setShowCover] = useState(false);
   const [showTitleDropdown, setShowTitleDropdown] = useState(false);
-  const [showMobileProgress, setShowMobileProgress] = useState(false);
-  const dates = useWorkflowDates(chapter, Boolean(hoveredStep) || showMobileProgress, loadDates);
+  const dates = useWorkflowDates(chapter, Boolean(hoveredStep), loadDates);
   const statusDotClass = getActivityStatusColor(comicInfo.lastActiveAt);
-  const isExpanded = showCover || Boolean(hoveredStep) || showTitleDropdown || showMobileProgress;
+  const isExpanded = showCover || Boolean(hoveredStep) || showTitleDropdown;
 
   return (
     <div
@@ -57,7 +54,7 @@ export function ComicProgressItem({
         onClick();
       }}
       className={clsx(
-        "group relative w-full flex items-center gap-2 px-3 py-2",
+        "group relative w-full flex flex-wrap sm:flex-nowrap items-center gap-2 px-3 py-2",
         "bg-surface-stone-50/10 hover:bg-surface-stone-50/40",
         "border border-line-stone-200 hover:border-line-stone-200",
         "rounded-sm transition-all duration-150 cursor-pointer",
@@ -82,15 +79,6 @@ export function ComicProgressItem({
         dates={dates}
         hoveredStep={hoveredStep}
         setHoveredStep={setHoveredStep}
-      />
-      <ComicProgressMobile
-        chapter={chapter}
-        assignments={assignments}
-        dates={dates}
-        isOpen={showMobileProgress}
-        onToggle={() => {
-          setShowMobileProgress((previous) => !previous);
-        }}
       />
     </div>
   );

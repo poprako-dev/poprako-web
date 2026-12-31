@@ -48,7 +48,7 @@ export function ComicListLayout({
           "duration-300 ease-in-out",
           // md 及以上：内联侧边栏
           "max-md:fixed max-md:right-0 max-md:top-0",
-          "max-md:z-50 max-md:h-full",
+          "max-md:z-50 max-md:h-full max-md:bg-surface-stone-100",
           isSidebarOpen ? "max-md:translate-x-0" : "max-md:translate-x-full",
           isSidebarOpen ? "md:w-56 md:border-l md:border-border" : "md:w-0 md:border-transparent",
         )}
