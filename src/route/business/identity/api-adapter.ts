@@ -38,5 +38,6 @@ export function toMemberInfo(member: ApiMember): MemberInfo {
     teamId: member.teamId,
     ...(member.team ? { team: toTeamInfo(member.team) } : {}),
     roles: member.roles,
+    ...(member.workingState === undefined ? {} : { workingState: member.workingState }),
   };
 }

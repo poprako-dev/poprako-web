@@ -23,7 +23,7 @@ export function useMemberGlanceLoader(
         ? emptyMemberLoader
         : createMemberSearch(client, {
             teamId: activeTeamId,
-            includes: ["user"],
+            includes: ["user", "working_state"],
             nickname: fuzzyName.trim() || undefined,
             role: activeRole ? roleMask([activeRole]) : undefined,
           }),

@@ -1,19 +1,21 @@
 import type { ApiClient } from "@/api/client";
+import type { ApiMemberInclude } from "@/api/identity-contract";
 import {
   joinTeam as joinTeamApi,
   listMembers as listMembersApi,
+  listMemberParticipations as listMemberParticipationsApi,
   listMyMembers as listMyMembersApi,
   updateMemberRoles,
 } from "@/api/identity/identity-api";
 import type { PageLoader } from "@/shared/hook/paged-list";
 import type { Result } from "@/shared/utility/result";
 import { toMemberInfo } from "@/route/business/identity/api-adapter";
-import type { MemberInfo } from "@/route/business/identity/member";
+import type { MemberInfo, MemberParticipation } from "@/route/business/identity/member";
 
 type ListMyMembersArgs = {
   offset: number;
   limit: number;
-  includes?: readonly ("user" | "team")[] | undefined;
+  includes?: readonly ApiMemberInclude[] | undefined;
 };
 
 export async function listMyMembers(
@@ -30,7 +32,7 @@ type ListMembersArgs = {
   teamId?: string | undefined;
   offset: number;
   limit: number;
-  includes?: readonly ("user" | "team")[] | undefined;
+  includes?: readonly ApiMemberInclude[] | undefined;
   nickname?: string | undefined;
   qid?: string | undefined;
   role?: number | undefined;
@@ -47,7 +49,7 @@ export async function listMembers(
 
 type MemberSearchArgs = {
   teamId?: string | undefined;
-  includes?: readonly ("user" | "team")[] | undefined;
+  includes?: readonly ApiMemberInclude[] | undefined;
   nickname?: string | undefined;
   role?: number | undefined;
 };
@@ -202,6 +204,14 @@ export function updateMemberRole(
   roles: number,
 ): Promise<Result<void>> {
   return updateMemberRoles(client, memberId, roles);
+}
+
+export function createMemberParticipationLoader(
+  client: ApiClient,
+  memberId: string,
+): PageLoader<MemberParticipation> {
+  return (offset, limit, signal) =>
+    listMemberParticipationsApi(client, memberId, { offset, limit }, signal);
 }
 
 export async function joinMember(client: ApiClient, invitationCode: string): Promise<Result<void>> {

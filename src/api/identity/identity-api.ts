@@ -1,12 +1,19 @@
 import type { ApiClient } from "@/api/client";
-import type { ApiAuthResult, ApiMember, ApiTeam, ApiUser } from "@/api/identity-contract";
+import type {
+  ApiAuthResult,
+  ApiMember,
+  ApiMemberInclude,
+  ApiMemberParticipation,
+  ApiTeam,
+  ApiUser,
+} from "@/api/identity-contract";
 import type { Result } from "@/shared/utility/result";
 import type { UploadHeaders } from "@/api/upload-header";
 
 export type ListApiMembersOptions = {
   ownerId?: string | undefined;
   teamId?: string | undefined;
-  includes?: readonly ("user" | "team")[] | undefined;
+  includes?: readonly ApiMemberInclude[] | undefined;
   offset: number;
   limit: number;
   nickname?: string | undefined;
@@ -55,7 +62,7 @@ export function listMyMembers(
   options: {
     offset: number;
     limit: number;
-    includes?: readonly ("user" | "team")[] | undefined;
+    includes?: readonly ApiMemberInclude[] | undefined;
   },
   signal?: AbortSignal,
 ): Promise<Result<ApiMember[]>> {
@@ -98,6 +105,18 @@ export function updateMemberRoles(
     id: memberId,
     roles,
   });
+}
+
+export function listMemberParticipations(
+  client: ApiClient,
+  memberId: string,
+  options: { offset: number; limit: number },
+  signal?: AbortSignal,
+): Promise<Result<ApiMemberParticipation[]>> {
+  return client.get<ApiMemberParticipation[]>(
+    `/members/${encodeURIComponent(memberId)}/participations`,
+    { signal, query: { offset: options.offset, limit: options.limit } },
+  );
 }
 
 export function joinTeam(client: ApiClient, code: string): Promise<Result<ApiMember>> {

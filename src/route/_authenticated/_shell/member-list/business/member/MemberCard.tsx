@@ -116,10 +116,24 @@ export function MemberCard({ member, onClick }: Props): JSX.Element {
       {/* 右侧：信息区域 */}
       <div className="flex-1 min-w-0 flex flex-col justify-between">
         {/* 昵称 + 状态指示线 */}
-        <div className="flex items-center justify-between">
-          <h3 className="text-base font-bold text-ink-stone-700 truncate leading-none pt-0.5">
-            {user?.name ?? "未知成员"}
-          </h3>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <h3 className="min-w-0 truncate pt-0.5 text-base font-bold leading-none text-ink-stone-700">
+              {user?.name ?? "未知成员"}
+            </h3>
+            {member.workingState !== undefined && (
+              <span
+                className={clsx(
+                  "shrink-0 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none",
+                  member.workingState === "busy"
+                    ? "bg-surface-amber-50 text-text-amber"
+                    : "bg-surface-stone-100 text-text-muted-warm",
+                )}
+              >
+                {member.workingState === "busy" ? "忙碌" : "空闲"}
+              </span>
+            )}
+          </div>
           <div
             className={clsx(
               "h-3 w-1 rounded-full shrink-0 transition-colors duration-300",

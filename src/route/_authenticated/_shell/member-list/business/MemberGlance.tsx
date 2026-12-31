@@ -1,8 +1,9 @@
-import { type JSX, useCallback, useState } from "react";
+import { type JSX, useCallback, useMemo, useState } from "react";
 import { updateMemberRoles } from "@/api/identity/identity-api";
 import { useTeamSelection } from "@/route/business/session/use-active-team";
 import { useApiClient } from "@/route/business/api-context";
 import type { MemberInfo } from "@/route/business/identity/member";
+import { createMemberParticipationLoader } from "@/route/business/identity/member-request";
 import type { Result } from "@/shared/utility/result";
 import { hasRole } from "@/route/business/identity/role";
 import type { RoleFilter } from "@/route/_authenticated/_shell/member-list/business/member-list-type";
@@ -24,6 +25,15 @@ export function MemberGlance(): JSX.Element {
   const [refreshKey, setRefreshKey] = useState(0);
 
   const isAdmin = selection.status === "ready" && hasRole(selection.activeMember, "admin");
+
+  const selectedMemberId = selectedMember?.id;
+  const loadParticipations = useMemo(
+    () =>
+      selectedMemberId === undefined
+        ? undefined
+        : createMemberParticipationLoader(client, selectedMemberId),
+    [client, selectedMemberId],
+  );
 
   const handleLoadMembers = useMemberGlanceLoader(activeTeamId, fuzzyName, activeRole);
   const { loadInvitations, createInvitationForTeam, deleteInvitationFromTeam } =
@@ -53,7 +63,7 @@ export function MemberGlance(): JSX.Element {
           setIsInvitorOpen(true);
         }}
         onLoadMembers={handleLoadMembers}
-        onMemberClick={isAdmin ? setSelectedMember : undefined}
+        onMemberClick={setSelectedMember}
       />
 
       {isInvitorOpen && activeTeamId && (
@@ -68,13 +78,15 @@ export function MemberGlance(): JSX.Element {
         />
       )}
 
-      {selectedMember !== null && (
+      {selectedMember?.teamId === activeTeamId && loadParticipations !== undefined && (
         <MemberDetailModal
+          key={selectedMember.id}
           member={selectedMember}
+          loadParticipations={loadParticipations}
           onClose={() => {
             setSelectedMember(null);
           }}
-          onUpdateRole={handleUpdateRole}
+          onUpdateRole={isAdmin ? handleUpdateRole : undefined}
         />
       )}
     </div>
