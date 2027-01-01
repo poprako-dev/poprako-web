@@ -1,15 +1,19 @@
-import type { JSX } from "react";
+import { useEffect, useRef, type JSX } from "react";
+import { Popover } from "radix-ui";
 import clsx from "clsx";
-import { hasRole } from "@/route/business/identity/role";
+import { matchesAssignmentRole } from "@/route/business/identity/role";
 import type { AssignmentInfo } from "@/route/_authenticated/business/assignment/assignment";
 import type { ChapterInfo } from "@/route/_authenticated/business/chapter/chapter";
-import { WorkflowStepDropdown } from "@/route/_authenticated/_shell/comic-playground/business/progress/WorkflowStepDropdown";
+import { WorkflowStepDropdown } from "./WorkflowStepDropdown";
+import { WorkflowMemberAvatar } from "./WorkflowMemberAvatar";
 import {
   STATUS_CONFIG,
+  STATUS_LABELS,
+  ROLE_NAMES,
   WORKFLOW_STEPS,
   workflowStatus,
-} from "@/route/_authenticated/_shell/comic-playground/business/progress/workflow-steps";
-import type { WorkflowStep } from "@/route/_authenticated/_shell/comic-playground/business/progress/workflow-steps";
+} from "./workflow-steps";
+import type { WorkflowStep } from "./workflow-steps";
 import type { WorkflowDates } from "./use-workflow-dates";
 
 type Props = {
@@ -19,76 +23,101 @@ type Props = {
   hoveredStep: string | null;
   setHoveredStep: (step: string | null) => void;
 };
-
-export function ComicProgressDesktop({
-  chapter,
-  assignments,
-  dates,
-  hoveredStep,
-  setHoveredStep,
-}: Props): JSX.Element {
+export function ComicProgressDesktop(props: Props): JSX.Element {
   return (
-    <div className="hidden sm:flex items-center gap-1 shrink-0">
+    <div className="flex shrink-0 items-center gap-1 max-sm:w-full max-sm:justify-end">
       {WORKFLOW_STEPS.map((step) => (
-        <DesktopWorkflowStep
-          key={step.label}
-          step={step}
-          chapter={chapter}
-          assignments={assignments}
-          dates={dates}
-          hovered={hoveredStep === step.label}
-          setHoveredStep={setHoveredStep}
-        />
+        <DesktopWorkflowStep key={step.label} {...props} step={step} />
       ))}
     </div>
   );
 }
-
-type StepProps = Omit<Props, "hoveredStep"> & { step: WorkflowStep; hovered: boolean };
-
 function DesktopWorkflowStep({
   step,
   chapter,
   assignments,
   dates,
-  hovered,
+  hoveredStep,
   setHoveredStep,
-}: StepProps): JSX.Element {
-  const matched = assignments.filter((assignment) => hasRole(assignment, step.field));
+}: Props & { step: WorkflowStep }): JSX.Element {
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(
+    () => () => {
+      clearTimeout(timerRef.current);
+    },
+    [],
+  );
+  const matched = assignments.filter((assignment) => matchesAssignmentRole(assignment, step.field));
   const status = workflowStatus(step, chapter);
   const config = STATUS_CONFIG[status];
-  const names = matched
-    .map((assignment) => assignment.user?.name ?? assignment.userId)
-    .filter(Boolean);
+  function open(): void {
+    clearTimeout(timerRef.current);
+    setHoveredStep(step.label);
+  }
+  function close(): void {
+    timerRef.current = setTimeout(() => {
+      setHoveredStep(null);
+    }, 150);
+  }
   return (
-    <div className="relative">
-      <div // eslint-disable-line jsx-a11y/no-static-element-interactions
-        className={clsx(
-          "w-9 h-6 rounded-xs flex items-center justify-center",
-          "text-xs font-bold font-mono select-none",
-          "transition-colors duration-150",
-          config.bg,
-          config.text,
-        )}
-        onMouseEnter={() => {
-          setHoveredStep(step.label);
-        }}
-        onMouseLeave={() => {
-          setHoveredStep(null);
-        }}
-      >
-        {step.label}
-      </div>
-      <div
-        className={clsx(
-          "absolute left-0 top-1/2 -translate-y-1/2",
-          "w-1 h-2.5 rounded-full",
-          config.dot,
-        )}
-      />
-      {hovered && chapter && (
-        <WorkflowStepDropdown status={status} names={names} date={dates[step.stage]} />
-      )}
-    </div>
+    <Popover.Root
+      open={hoveredStep === step.label && Boolean(chapter)}
+      onOpenChange={(value) => {
+        clearTimeout(timerRef.current);
+        setHoveredStep(value ? step.label : null);
+      }}
+    >
+      <Popover.Trigger asChild>
+        <button
+          type="button"
+          aria-label={(ROLE_NAMES[step.label] ?? step.label) + "，" + STATUS_LABELS[status]}
+          onMouseEnter={open}
+          onMouseLeave={close}
+          onFocus={open}
+          onKeyDown={(event) => {
+            event.stopPropagation();
+          }}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            open();
+          }}
+          className={clsx(
+            "relative flex h-6 min-w-9 items-center justify-center gap-1 rounded-xs px-1 text-xs font-bold",
+            config.bg,
+            config.text,
+          )}
+        >
+          <span className={clsx("absolute left-0 h-2.5 w-1 rounded-full", config.dot)} />
+          {step.label}
+          <WorkflowMemberAvatar assignments={matched} />
+        </button>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          side="bottom"
+          align="center"
+          sideOffset={6}
+          collisionPadding={8}
+          onMouseEnter={open}
+          onMouseLeave={close}
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+          }}
+          onClick={(event) => {
+            event.stopPropagation();
+          }}
+          onKeyDown={(event) => {
+            event.stopPropagation();
+          }}
+          className="z-50 rounded-sm border border-line-stone-200 bg-surface-white px-2.5 py-1.5 text-ink-stone-700 shadow-sm"
+        >
+          <WorkflowStepDropdown step={step} assignments={matched} dates={dates} />
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

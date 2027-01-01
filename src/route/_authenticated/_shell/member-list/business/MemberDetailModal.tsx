@@ -3,12 +3,14 @@ import clsx from "clsx";
 import { Clock, Loader2, ShieldCheck, User as UserIcon } from "lucide-react";
 import { useToastStore } from "@/shared/component/notification-toast/toast-store";
 import { showLocalApiFailure } from "@/route/business/request-error";
-import type { MemberInfo } from "@/route/business/identity/member";
+import type { MemberInfo, MemberParticipation } from "@/route/business/identity/member";
 import { hasRole } from "@/route/business/identity/role";
 import type { Result } from "@/shared/utility/result";
 import { MemberRoleGrid } from "@/route/_authenticated/_shell/member-list/business/MemberRoleGrid";
+import { MemberParticipationList } from "@/route/_authenticated/_shell/member-list/business/MemberParticipationList";
 import { AppDialogClose } from "@/shared/component/AppDialog";
 import { overlayPanelClass, overlayScrollBodyClass } from "@/shared/component/overlay-panel";
+import type { PageLoader } from "@/shared/hook/paged-list";
 
 // ── Role config ──────────────────────────────────────────────────────────────
 
@@ -24,13 +26,19 @@ function formatDate(ts?: number): string {
 
 type Props = {
   member: MemberInfo;
+  loadParticipations: PageLoader<MemberParticipation>;
   onClose: () => void;
-  onUpdateRole: (id: string, roles: number) => Promise<Result<void>>;
+  onUpdateRole?: ((id: string, roles: number) => Promise<Result<void>>) | undefined;
 };
 
 // ── Component ────────────────────────────────────────────────────────────────
 
-export function MemberDetailModal({ member, onClose, onUpdateRole }: Props): JSX.Element {
+export function MemberDetailModal({
+  member,
+  loadParticipations,
+  onClose,
+  onUpdateRole,
+}: Props): JSX.Element {
   const { showToast } = useToastStore();
   const [selectedBits, setSelectedBits] = useState<number>(member.roles);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -45,7 +53,7 @@ export function MemberDetailModal({ member, onClose, onUpdateRole }: Props): JSX
   };
 
   const handleConfirm = async (): Promise<void> => {
-    if (!isDirty || isSubmitting) return;
+    if (onUpdateRole === undefined || !isDirty || isSubmitting) return;
     setIsSubmitting(true);
     try {
       const result = await onUpdateRole(member.id, selectedBits);
@@ -69,6 +77,9 @@ export function MemberDetailModal({ member, onClose, onUpdateRole }: Props): JSX
       )}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={user?.name ?? "成员详情"}
         className={clsx(
           overlayPanelClass,
           "w-full max-w-sm overflow-hidden",
@@ -109,79 +120,81 @@ export function MemberDetailModal({ member, onClose, onUpdateRole }: Props): JSX
         </div>
 
         {/* ── Body ──────────────────────────────────────────────────────── */}
-        <div
-          className={clsx(
-            overlayScrollBodyClass,
-            "flex flex-col items-start gap-4 px-6 py-5",
-            "sm:flex-row sm:items-center sm:gap-5",
-          )}
-        >
-          {/* Avatar */}
-          <div className="relative shrink-0">
-            <div
-              className={clsx(
-                "w-16 h-16 rounded-full bg-surface-slate-100 overflow-hidden",
-                "border border-line-slate-200",
-              )}
-            >
-              {(user?.avatarThumbnailUrl ?? user?.avatarUrl) ? (
-                <img
-                  src={user.avatarThumbnailUrl ?? user.avatarUrl}
-                  alt={user.name}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
+        <div className={clsx(overlayScrollBodyClass, "flex flex-col")}>
+          <div className="flex shrink-0 items-center gap-3 px-5 py-2.5">
+            {/* Avatar */}
+            <div className="relative hidden shrink-0 min-[370px]:block">
+              <div
+                className={clsx(
+                  "w-12 h-12 rounded-full bg-surface-slate-100 overflow-hidden",
+                  "border border-line-slate-200",
+                )}
+              >
+                {(user?.avatarThumbnailUrl ?? user?.avatarUrl) ? (
+                  <img
+                    src={user.avatarThumbnailUrl ?? user.avatarUrl}
+                    alt={user.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div
+                    className={clsx(
+                      "w-full h-full flex items-center",
+                      "justify-center text-text-muted-cool",
+                    )}
+                  >
+                    <UserIcon size={28} />
+                  </div>
+                )}
+              </div>
+              {isAdmin && (
                 <div
                   className={clsx(
-                    "w-full h-full flex items-center",
-                    "justify-center text-text-muted-cool",
+                    "absolute -bottom-1 -right-1",
+                    "bg-surface-white rounded-full p-0.5",
+                    "shadow-sm border border-line-slate-100",
                   )}
                 >
-                  <UserIcon size={28} />
+                  <ShieldCheck size={16} className="text-text-amber fill-fill-amber-50" />
                 </div>
               )}
             </div>
-            {isAdmin && (
-              <div
-                className={clsx(
-                  "absolute -bottom-1 -right-1",
-                  "bg-surface-white rounded-full p-0.5",
-                  "shadow-sm border border-line-slate-100",
-                )}
-              >
-                <ShieldCheck size={16} className="text-text-amber fill-fill-amber-50" />
-              </div>
-            )}
-          </div>
 
-          {/* Role grid: 2 rows × 4 cols */}
-          <MemberRoleGrid selectedBits={selectedBits} onToggle={toggleBit} />
+            {/* Role grid: 2 rows × 4 cols */}
+            <MemberRoleGrid
+              selectedBits={selectedBits}
+              onToggle={onUpdateRole === undefined ? undefined : toggleBit}
+            />
+          </div>
+          <MemberParticipationList loader={loadParticipations} />
         </div>
 
         {/* ── Footer ────────────────────────────────────────────────────── */}
-        <div className="shrink-0 px-5 py-2">
-          <button
-            type="button"
-            disabled={!isDirty || isSubmitting}
-            onClick={() => {
-              void handleConfirm();
-            }}
-            className={clsx(
-              "flex items-center justify-center gap-1 rounded-sm px-4 py-1.5 w-full",
-              "text-xs font-semibold transition-all active:scale-[0.98]",
-              isDirty && !isSubmitting
-                ? [
-                    "bg-surface-slate-50 text-ink-slate-600 border border-line-slate-100",
-                    "hover:bg-surface-emerald-50 hover:text-text-emerald",
-                    "hover:border-line-emerald-100",
-                  ]
-                : "bg-surface-slate-50 text-ink-slate-300 cursor-not-allowed border border-line-slate-100",
-            )}
-          >
-            {isSubmitting && <Loader2 className="h-3 w-3 animate-spin" />}
-            确认
-          </button>
-        </div>
+        {onUpdateRole !== undefined && (
+          <div className="shrink-0 px-5 py-2">
+            <button
+              type="button"
+              disabled={!isDirty || isSubmitting}
+              onClick={() => {
+                void handleConfirm();
+              }}
+              className={clsx(
+                "flex items-center justify-center gap-1 rounded-sm px-4 py-1.5 w-full",
+                "text-xs font-semibold transition-all active:scale-[0.98]",
+                isDirty && !isSubmitting
+                  ? [
+                      "bg-surface-slate-50 text-ink-slate-600 border border-line-slate-100",
+                      "hover:bg-surface-emerald-50 hover:text-text-emerald",
+                      "hover:border-line-emerald-100",
+                    ]
+                  : "bg-surface-slate-50 text-ink-slate-300 cursor-not-allowed border border-line-slate-100",
+              )}
+            >
+              {isSubmitting && <Loader2 className="h-3 w-3 animate-spin" />}
+              确认
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

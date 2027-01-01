@@ -3,7 +3,11 @@ import type { ApiMember } from "@/api/identity-contract";
 import { createTestApi, requestAddress } from "@/test-resource/api-client";
 import { installFetch, okJson } from "@/route/business/test/account-contract-test-utils";
 import { toMemberInfo } from "@/route/business/identity/api-adapter";
-import { createMemberSearch, isQidKeyword } from "./member-request";
+import {
+  createMemberParticipationLoader,
+  createMemberSearch,
+  isQidKeyword,
+} from "./member-request";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -21,6 +25,53 @@ test("detects pure-digit keywords after trimming", () => {
   expect(isQidKeyword("12a")).toBe(false);
   expect(isQidKeyword("")).toBe(false);
   expect(isQidKeyword(undefined)).toBe(false);
+});
+
+test("requests working state with the team's member page", async () => {
+  const fetchMock = installFetch(okJson([{ ...apiMember("member-a"), working_state: "busy" }]));
+  const search = createMemberSearch(createTestApi(), {
+    teamId: "team-1",
+    includes: ["user", "working_state"],
+  });
+
+  expect(await search(0, 20)).toMatchObject({
+    success: true,
+    data: [{ id: "member-a", workingState: "busy" }],
+  });
+  expect(requestedUrls(fetchMock)).toEqual([
+    "/api/v1/members?team_id=team-1&incl=user&incl=working_state&offset=0&limit=20",
+  ]);
+});
+
+test("loads a page of participation with the assignment and completion timestamps", async () => {
+  const fetchMock = installFetch(
+    okJson([
+      {
+        assignment_id: "assignment-1",
+        chapter_id: "chapter-1",
+        chapter_index: 1,
+        chapter_subtitle: "第 1 话",
+        comic_id: "comic-1",
+        comic_title: "春日来信",
+        roles: [{ role: 2, assigned_at: 1000, completed_at: null }],
+      },
+    ]),
+  );
+  const loader = createMemberParticipationLoader(createTestApi(), "member-1");
+
+  expect(await loader(20, 20)).toMatchObject({
+    success: true,
+    data: [
+      {
+        assignmentId: "assignment-1",
+        comicTitle: "春日来信",
+        roles: [{ role: 2, assignedAt: 1000, completedAt: null }],
+      },
+    ],
+  });
+  expect(requestedUrls(fetchMock)).toEqual([
+    "/api/v1/members/member-1/participations?offset=20&limit=20",
+  ]);
 });
 
 test("searches nicknames only for non-numeric keywords", async () => {

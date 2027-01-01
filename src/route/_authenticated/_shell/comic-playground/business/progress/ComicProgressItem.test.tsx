@@ -6,6 +6,7 @@ import {
   mockComic,
 } from "@/route/_authenticated/_shell/business/comic-detail/test/comic-detail-story-fixtures";
 import { ComicProgressItem } from "./ComicProgressItem";
+import { formatWorkflowTime } from "./workflow-history";
 import { loadWorkflowDates } from "./use-workflow-dates";
 
 const chapter = makeChapter(1, { stages: 6 });
@@ -51,7 +52,10 @@ test("uses the latest phase after rollback and finds completed stages on older p
           : [transition(3, "active"), upload],
     }),
   );
-  expect(dates).toEqual({ translate: "2026/5/5", raw_provide: "2026/5/1" });
+  expect(dates).toEqual({
+    translate: { start: formatWorkflowTime(transition(5, "active").createdAt) },
+    raw_provide: { finish: formatWorkflowTime(upload.createdAt) },
+  });
 });
 
 test("omits missing dates and never falls back to superseded transitions", async () => {
@@ -61,23 +65,73 @@ test("omits missing dates and never falls back to superseded transitions", async
   expect(dates).toEqual({});
 });
 
-test("desktop hover and mobile details share dates loaded on demand", async () => {
-  const loadDates = vi.fn(() => Promise.resolve({ translate: "2026/5/5" }));
+test("stage details open without opening the chapter and load history on demand", async () => {
+  const loadDates = vi.fn(() => Promise.resolve({ translate: { start: "2026/5/5" } }));
+  const onClick = vi.fn();
   render(
     <ComicProgressItem
       comicInfo={{ ...mockComic, pinnedChapter: chapter }}
       mode="reviewer"
-      onClick={vi.fn()}
+      onClick={onClick}
       loadDates={loadDates}
     />,
   );
   expect(loadDates).not.toHaveBeenCalled();
-  const step = screen.getByText("翻");
-  fireEvent.mouseEnter(step);
+  const step = screen.getByRole("button", { name: "翻译，进行中" });
+  fireEvent.click(step);
   expect(await screen.findByText("2026/5/5")).toBeTruthy();
-  fireEvent.mouseLeave(step);
-  expect(screen.queryByText("2026/5/5")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "" }));
-  expect(screen.getByText("2026/5/5")).toBeTruthy();
+  expect(onClick).not.toHaveBeenCalled();
+  expect(screen.queryByText("耗时")).toBeNull();
+  expect(screen.getByText("完成")).toBeTruthy();
   expect(loadDates).toHaveBeenCalledTimes(1);
+});
+
+test("keeps independent starts and completions for concurrent stages", async () => {
+  const active = transition(3, "active");
+  const completed = transition(5, "completed");
+  const dates = await loadWorkflowDates(makeChapter(1, { stages: 26 }), () =>
+    Promise.resolve({ success: true, data: [completed, active] }),
+  );
+  expect(dates.translate).toEqual({
+    start: formatWorkflowTime(active.createdAt),
+    finish: formatWorkflowTime(completed.createdAt),
+  });
+  expect(dates.proofread).toBeUndefined();
+});
+
+test("tracks a newly added role separately and clears removed roles", async () => {
+  const created = transition(1, "active");
+  const updated = transition(2, "active");
+  const dates = await loadWorkflowDates(chapter, () =>
+    Promise.resolve({
+      success: true,
+      data: [
+        {
+          ...updated,
+          event: {
+            kind: "assignment_roles_updated",
+            data: {
+              subjectUserId: "member",
+              previousRoles: 2,
+              nextRoles: 10,
+            },
+          },
+        },
+        {
+          ...created,
+          event: {
+            kind: "assignment_created",
+            data: {
+              subjectUserId: "member",
+              roles: 2,
+            },
+          },
+        },
+      ],
+    }),
+  );
+  expect(dates.joined?.["member"]).toEqual({
+    translate: formatWorkflowTime(created.createdAt),
+    typeset_redraw: formatWorkflowTime(updated.createdAt),
+  });
 });
