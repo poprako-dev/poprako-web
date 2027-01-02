@@ -30,8 +30,8 @@ pnpm run dev
 `.env.example` 复制为 `.env.development` 后调整；生产配置见[部署说明](docs/frontend-deploy.md)。
 
 README 的页面预览图由 `README/*` stories 生成。界面调整后运行
-`pnpm run readme:screenshots` 重新截图，脚本会启动独立的 Storybook 并写入
-`docs/images/readme/`。
+`pnpm run readme:screenshots` 重新截图。脚本会启动独立的 Storybook，并用 `cwebp` 将截图编码为有损 WebP，写入
+`docs/images/readme/`。运行前请确保 `cwebp` 在 PATH 中。
 
 ## 必需检查
 

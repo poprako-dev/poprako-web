@@ -8,33 +8,33 @@
 
 ### 个人工作区
 
-![个人工作区：任务列表、公告与留言板](docs/images/readme/workspace.png)
+![个人工作区：任务列表、公告与留言板](docs/images/readme/workspace.webp)
 
 ### 漫画广场
 
-![漫画广场：按进度筛选漫画并切换作品集](docs/images/readme/comic-playground.png)
+![漫画广场：按进度筛选漫画并切换作品集](docs/images/readme/comic-playground.webp)
 
 ### 翻校器
 
 整页预览（校对模式）：
 
-![翻校器：整页校对模式下的原稿与翻校单元](docs/images/readme/translator-proofread.png)
+![翻校器：整页校对模式下的原稿与翻校单元](docs/images/readme/translator-proofread.webp)
 
 翻校单元列表细观：
 
-![翻校器：聚焦单元的快捷符号与结构化注释](docs/images/readme/translator-unit-detail.png)
+![翻校器：聚焦单元的快捷符号与结构化注释](docs/images/readme/translator-unit-detail.webp)
 
 ### 监修器
 
-![监修器：成稿框选批注与修改说明](docs/images/readme/reviewer.png)
+![监修器：成稿框选批注与修改说明](docs/images/readme/reviewer.webp)
 
 ### 成员列表
 
-![成员列表：按角色筛选汉化组成员](docs/images/readme/members.png)
+![成员列表：按角色筛选汉化组成员](docs/images/readme/members.webp)
 
 ### 实用工具
 
-![实用工具：术语库查询](docs/images/readme/utilities.png)
+![实用工具：术语库查询](docs/images/readme/utilities.webp)
 
 ## 功能亮点
 

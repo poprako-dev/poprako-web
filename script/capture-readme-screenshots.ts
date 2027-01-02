@@ -1,4 +1,4 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -38,30 +38,30 @@ async function waitForFocusedUnit(page: Page): Promise<void> {
 }
 
 const captures: Capture[] = [
-  { storyId: "readme-workspace--filled", file: "workspace.png", width: 1440, height: 900 },
+  { storyId: "readme-workspace--filled", file: "workspace.webp", width: 1440, height: 900 },
   {
     storyId: "readme-comicplayground--filled",
-    file: "comic-playground.png",
+    file: "comic-playground.webp",
     width: 1440,
     height: 900,
   },
   {
     storyId: "readme-translator--proofread",
-    file: "translator-proofread.png",
+    file: "translator-proofread.webp",
     width: 1440,
     height: 900,
     waitFor: waitForSourceText,
   },
   {
     storyId: "readme-translator--unit-detail",
-    file: "translator-unit-detail.png",
+    file: "translator-unit-detail.webp",
     width: 576,
     height: 520,
     waitFor: waitForFocusedUnit,
   },
   {
     storyId: "readme-reviewer--filled",
-    file: "reviewer.png",
+    file: "reviewer.webp",
     width: 1440,
     height: 900,
     waitFor: async (page) => {
@@ -70,7 +70,7 @@ const captures: Capture[] = [
   },
   {
     storyId: "readme-members--filled",
-    file: "members.png",
+    file: "members.webp",
     width: 1440,
     height: 900,
     waitFor: async (page) => {
@@ -79,7 +79,7 @@ const captures: Capture[] = [
   },
   {
     storyId: "readme-utilities--filled",
-    file: "utilities.png",
+    file: "utilities.webp",
     width: 1440,
     height: 900,
     waitFor: async (page) => {
@@ -158,6 +158,16 @@ async function settlePage(page: Page): Promise<void> {
   await page.waitForTimeout(500);
 }
 
+function writeWebp(file: string, screenshot: Buffer): void {
+  const output = join(outputDirectory, file);
+  const result = spawnSync("cwebp", ["-quiet", "-q", "86", "-sharp_yuv", "-o", output, "--", "-"], {
+    input: screenshot,
+    encoding: "utf8",
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(`Could not encode ${file}: ${result.stderr}`);
+}
+
 async function captureStory(browser: Browser, capture: Capture): Promise<void> {
   const context = await browser.newContext({
     viewport: { width: capture.width, height: capture.height },
@@ -174,7 +184,7 @@ async function captureStory(browser: Browser, capture: Capture): Promise<void> {
     await page.waitForSelector("#storybook-root > *", { timeout: 60_000 });
     await capture.waitFor?.(page);
     await settlePage(page);
-    await page.screenshot({ path: join(outputDirectory, capture.file), type: "png" });
+    writeWebp(capture.file, await page.screenshot({ type: "png" }));
     console.log(`captured ${capture.file}`);
   } finally {
     await context.close();
