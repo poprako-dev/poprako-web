@@ -9,6 +9,7 @@ import { MultiProgressBar } from "@/shared/component/MultiProgressBar";
 type Props = {
   comicInfo: ComicInfo;
   chapter?: ChapterInfo | undefined;
+  assignmentCompleted?: boolean | undefined;
   onClick: () => void;
 };
 
@@ -50,7 +51,12 @@ function DataTag({ icon, value }: { icon: React.ReactNode; value: number }): Rea
   );
 }
 
-export function ComicTranslationCard({ comicInfo, chapter, onClick }: Props): React.ReactElement {
+export function ComicTranslationCard({
+  comicInfo,
+  chapter,
+  assignmentCompleted,
+  onClick,
+}: Props): React.ReactElement {
   const displayChapter = chapter ?? comicInfo.pinnedChapter ?? null;
 
   const total = displayChapter?.totalUnitCount ?? 0;
@@ -78,10 +84,15 @@ export function ComicTranslationCard({ comicInfo, chapter, onClick }: Props): Re
       }}
       className={clsx(
         "w-full h-26 flex",
-        "bg-surface-stone-50/10 rounded-sm overflow-hidden shadow-xs",
+        "bg-surface-stone-50/10 rounded-sm overflow-hidden",
         "border border-line-stone-200",
         "transition-all cursor-pointer duration-300",
-        "hover:-translate-y-0.5 hover:shadow-sm",
+        "hover:-translate-y-0.5",
+        assignmentCompleted === undefined
+          ? "shadow-xs hover:shadow-sm"
+          : "shadow-[0_2px_6px] hover:shadow-[0_3px_8px]",
+        assignmentCompleted === true && "shadow-surface-emerald-400/35",
+        assignmentCompleted === false && "shadow-surface-orange-300/45",
         "p-2",
       )}
     >
@@ -107,6 +118,9 @@ export function ComicTranslationCard({ comicInfo, chapter, onClick }: Props): Re
           <h3 className={clsx("text-base font-bold text-ink-stone-700", "truncate leading-tight")}>
             {comicInfo.title || "未命名"}
           </h3>
+          {assignmentCompleted !== undefined && (
+            <span className="sr-only">{assignmentCompleted ? "分工已完成" : "分工未完成"}</span>
+          )}
           <div
             className={clsx(
               "flex items-center justify-center px-1.5 h-[14px] rounded-xs",

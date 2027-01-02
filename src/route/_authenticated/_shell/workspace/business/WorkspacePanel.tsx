@@ -54,11 +54,15 @@ export function WorkspacePanel({
   onComicClick,
 }: Props): JSX.Element {
   const client = useApiClient();
-  const { userInfo, generation } = useReadySession();
+  const { userInfo, memberInfos, generation } = useReadySession();
   const loadComics = useCallback(
     (offset: number, limit: number, signal?: AbortSignal) =>
-      fetchMyAssignmentComicCards(client, userInfo.id, offset, limit, signal),
-    [client, userInfo.id],
+      fetchMyAssignmentComicCards(
+        client,
+        { userId: userInfo.id, memberInfos, offset, limit },
+        signal,
+      ),
+    [client, userInfo.id, memberInfos],
   );
   const comicList = useComicTranslationList(
     loadComics,

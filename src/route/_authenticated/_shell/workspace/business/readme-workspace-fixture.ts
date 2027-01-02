@@ -67,9 +67,9 @@ function makeChapter(comic: ComicResponse, index: number): ChapterResponse {
     pageSourceCount: 24 + index * 2,
     totalUnitCount: total,
     translatedUnitCount: Math.floor(total * (1 - (index % 4) * 0.21)),
-    proofreadUnitCount: Math.floor(total * (0.76 - (index % 4) * 0.19)),
+    proofreadUnitCount: index % 4 === 0 ? total : Math.floor(total * (0.76 - (index % 4) * 0.19)),
     isPinned: true,
-    stages: [26, 10, 6, 154][index % 4] ?? 6,
+    stages: [42, 10, 6, 154][index % 4] ?? 6,
     createdAt: now - 86_400_000 * 3,
     updatedAt: now,
   };

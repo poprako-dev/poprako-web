@@ -39,11 +39,12 @@ export function ComicTranslationListView({ state, onComicClick, enabled }: Props
             "px-2 py-1 md:grid-cols-2 xl:grid-cols-3",
           )}
         >
-          {comics.map(({ comicInfo, chapter }) => (
+          {comics.map(({ comicInfo, chapter, assignmentCompleted }) => (
             <ComicTranslationCard
               key={`${comicInfo.id}:${chapter?.id ?? "pinned"}`}
               comicInfo={comicInfo}
               chapter={chapter}
+              assignmentCompleted={assignmentCompleted}
               onClick={() => {
                 onComicClick(comicInfo.id, chapter?.id);
               }}
