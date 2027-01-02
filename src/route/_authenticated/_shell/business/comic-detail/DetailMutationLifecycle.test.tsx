@@ -117,3 +117,17 @@ test("an old mutation invalidates its original scope while preserving a new iden
   expect(onChanged).not.toHaveBeenCalled();
   expect(showToast).not.toHaveBeenCalled();
 });
+
+test("completing raw provisioning tells the host to refresh its assignment cards", async () => {
+  const { client, fetchImpl } = detailClient();
+  const loaded = await loadCachedComicDetail(client, scope, "comic");
+  if (!loaded.success) throw new Error(loaded.error);
+  fetchImpl.mockResolvedValueOnce(Response.json({ code: 0 }));
+  const { result, onChanged } = renderMutation(client, loaded.data.comicInfo);
+  await act(async () => {
+    expect(
+      (await result.current.onTransiteWorkflow("pinned-chapter", "upload_complete")).success,
+    ).toBe(true);
+  });
+  expect(onChanged).toHaveBeenCalledOnce();
+});
