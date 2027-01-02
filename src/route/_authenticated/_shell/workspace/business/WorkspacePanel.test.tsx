@@ -79,27 +79,34 @@ const props: ComponentProps<typeof WorkspacePanel> = {
   onComicClick: () => undefined,
 };
 
-function assignments(): object[] {
-  return Array.from({ length: 12 }, (_, index) => {
+function assignments(
+  tasks: { roles: number; stages: number }[] = Array.from({ length: 12 }, () => ({
+    roles: 1,
+    stages: 0,
+  })),
+): object[] {
+  return tasks.map(({ roles, stages }, index) => {
     const id = `comic-${String(index)}`;
     return {
       id: `assignment-${id}`,
       chapter_id: `pinned-${id}`,
       user_id: "reader",
-      roles: 1,
+      roles,
       created_at: 1,
       updated_at: 1,
-      chapter: { ...detailChapter(id), comic: detailComic(id) },
+      chapter: { ...detailChapter(id), stages, comic: detailComic(id) },
     };
   });
 }
+
+const panelSession = workspaceSession();
 
 function panelContent(
   client: ApiClient,
   overrides: Partial<ComponentProps<typeof WorkspacePanel>> = {},
 ): ReactElement {
   return (
-    <WorkspaceTestProvider client={client} session={workspaceSession()}>
+    <WorkspaceTestProvider client={client} session={panelSession}>
       <WorkspacePanel {...props} {...overrides} />
     </WorkspaceTestProvider>
   );
@@ -144,6 +151,34 @@ test("one task list pauses mobile pagination and resumes on desktop even with th
   });
 });
 
+test("task card shadows reflect completion of the user's assigned stages", async () => {
+  prepareObservers();
+  const data = assignments([
+    { roles: 0b110, stages: 0b10_10_00 },
+    { roles: 0b110, stages: 0b01_10_00 },
+    { roles: 0b10000, stages: 0b10_00_00_00 },
+    { roles: 0b110, stages: 0b10_00_00_00_00_00 },
+  ]);
+  const client = createApiClient({
+    baseUrl: "/api",
+    getAccessToken: () => "token",
+    fetchImpl: (input) =>
+      Promise.resolve(
+        Response.json({
+          code: 0,
+          data: requestAddress(input).includes("/assignments?") ? data : [],
+        }),
+      ),
+  });
+  render(panelContent(client));
+  const complete = await screen.findAllByRole("button", { name: /分工已完成/ });
+  expect(complete).toHaveLength(3);
+  for (const card of complete) expect(card).toHaveClass("shadow-surface-emerald-400/35");
+  expect(screen.getByRole("button", { name: /comic-1.*分工未完成/ })).toHaveClass(
+    "shadow-surface-orange-300/45",
+  );
+});
+
 function emptyClient(): ApiClient {
   return createApiClient({
     baseUrl: "/api",
@@ -151,6 +186,50 @@ function emptyClient(): ApiClient {
     fetchImpl: () => Promise.resolve(Response.json({ code: 0, data: [] })),
   });
 }
+
+test("a raw provider's participation completion overrides an older chapter stage", async () => {
+  prepareObservers();
+  const session = workspaceSession();
+  session.memberInfos.push({
+    id: "member-b",
+    userId: "reader",
+    teamId: "team-b",
+    roles: 1,
+    team: {
+      id: "team-b",
+      name: "Team B",
+      description: "",
+      avatarUrl: "",
+      createdAt: 1,
+      updatedAt: 1,
+    },
+  });
+  const tasks = assignments([{ roles: 1, stages: 0 }]);
+  const client = createApiClient({
+    baseUrl: "/api",
+    getAccessToken: () => "token",
+    fetchImpl: (input) => {
+      const address = requestAddress(input);
+      const participations = [
+        { assignment_id: "assignment-comic-0", roles: [{ role: 1, completed_at: 100 }] },
+      ];
+      const data = address.includes("/assignments?")
+        ? tasks
+        : address.includes("/members/member-b/participations?")
+          ? participations
+          : [];
+      return Promise.resolve(Response.json({ code: 0, data }));
+    },
+  });
+  render(
+    <WorkspaceTestProvider client={client} session={session}>
+      <WorkspacePanel {...props} />
+    </WorkspaceTestProvider>,
+  );
+  expect(await screen.findByRole("button", { name: /comic-0.*分工已完成/ })).toHaveClass(
+    "shadow-surface-emerald-400/35",
+  );
+});
 
 test("tab changes and resizing preserve the draft, scroll positions and pending send", async () => {
   const resize = prepareObservers();

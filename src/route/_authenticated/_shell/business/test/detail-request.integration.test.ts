@@ -51,7 +51,12 @@ describe("workspace assignment comic integration", () => {
 
   test("preserves dotted team includes through the workspace assignment boundary", async () => {
     const fetchMock = installFetch();
-    const result = await fetchMyAssignmentComicCards(createTestApi(), "reader", 0, 12);
+    const result = await fetchMyAssignmentComicCards(createTestApi(), {
+      userId: "reader",
+      memberInfos: [],
+      offset: 0,
+      limit: 12,
+    });
 
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
       "/api/v1/assignments?owner_id=reader&incl=chapter.comic.workset.team&offset=0&limit=12",

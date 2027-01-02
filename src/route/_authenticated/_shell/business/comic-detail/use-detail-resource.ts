@@ -41,9 +41,9 @@ export function useDetailResource({
   const operations = useMemo(
     () =>
       createDetailActions(client, () => {
-        invalidate();
+        if (invalidate()) onChanged();
       }),
-    [client, invalidate],
+    [client, invalidate, onChanged],
   );
   const createAssignableMemberSearch = useAssignableMemberLoader(client, comic);
   const onUpdateComic = useComicUpdater(client, comic.id, invalidate, onChanged);

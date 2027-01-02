@@ -1,4 +1,4 @@
-import { useEffect, useRef, type JSX } from "react";
+import { useEffect, useRef, type Dispatch, type JSX, type SetStateAction } from "react";
 import { Popover } from "radix-ui";
 import clsx from "clsx";
 import { matchesAssignmentRole } from "@/route/business/identity/role";
@@ -21,7 +21,7 @@ type Props = {
   assignments: AssignmentInfo[];
   dates: WorkflowDates;
   hoveredStep: string | null;
-  setHoveredStep: (step: string | null) => void;
+  setHoveredStep: Dispatch<SetStateAction<string | null>>;
 };
 export function ComicProgressDesktop(props: Props): JSX.Element {
   return (
@@ -54,17 +54,20 @@ function DesktopWorkflowStep({
     clearTimeout(timerRef.current);
     setHoveredStep(step.label);
   }
+  function dismiss(): void {
+    setHoveredStep((current) => (current === step.label ? null : current));
+  }
   function close(): void {
-    timerRef.current = setTimeout(() => {
-      setHoveredStep(null);
-    }, 150);
+    clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(dismiss, 150);
   }
   return (
     <Popover.Root
       open={hoveredStep === step.label && Boolean(chapter)}
       onOpenChange={(value) => {
         clearTimeout(timerRef.current);
-        setHoveredStep(value ? step.label : null);
+        if (value) setHoveredStep(step.label);
+        else dismiss();
       }}
     >
       <Popover.Trigger asChild>
@@ -83,7 +86,7 @@ function DesktopWorkflowStep({
             open();
           }}
           className={clsx(
-            "relative flex h-6 min-w-9 items-center justify-center gap-1 rounded-xs px-1 text-xs font-bold",
+            "relative flex h-6 w-11 shrink-0 items-center justify-start gap-1 rounded-xs px-1 text-xs font-bold",
             config.bg,
             config.text,
           )}
