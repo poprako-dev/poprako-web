@@ -1,3 +1,4 @@
+import { expect, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ComicProgressItem } from "@/route/_authenticated/_shell/comic-playground/business/progress/ComicProgressItem";
 import type { ComicInfo } from "@/route/_authenticated/business/comic/comic";
@@ -362,6 +363,15 @@ export const HoverTooltip: Story = {
 };
 
 export const HoverTooltipSingle: Story = {
+  play: async ({ canvas, userEvent, canvasElement }) => {
+    const source = canvas.getByRole("button", { name: /^图源，/ });
+    const translator = canvas.getByRole("button", { name: /^翻译，/ });
+    await userEvent.hover(source);
+    await userEvent.hover(translator.lastElementChild ?? translator);
+    const page = within(canvasElement.ownerDocument.body);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    await expect(await page.findByText("2026/5/2")).toBeVisible();
+  },
   name: "hover 分工浮层（单个成员）",
   render: createStoryComponent(
     { ...baseComic, index: 10, title: "葬送のフリーレン" },
